@@ -25,7 +25,8 @@ const columns = [0, 1].map((column) =>
           {cards.map(({ entry, index }) => (
             <li class="appear" style={`order: ${index}; --i: ${index}`}>
               <ProjectCard
-                href={`/work/${entry.id}`}
+                href={entry.data.link ?? `/work/${entry.id}`}
+                external={Boolean(entry.data.link)}
                 title={entry.data.title}
                 tag={entry.data.tag}
                 cover={entry.data.cover}

@@ -1,0 +1,22 @@
+---
+/* A key line set apart in a red panel, as on the Framer site. */
+---
+
+<aside class="callout"><slot /></aside>
+
+<style>
+  .callout {
+    padding: 48px;
+    border-radius: 8px;
+    background: #de3441;
+    color: #ffffff;
+    text-align: center;
+    font-size: var(--cs-size-lead);
+    font-weight: 600;
+    line-height: 1.5;
+  }
+
+  .callout > :global(* + *) {
+    margin-top: 8px;
+  }
+</style>

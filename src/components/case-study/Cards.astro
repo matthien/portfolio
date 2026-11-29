@@ -1,0 +1,224 @@
+---
+/*
+ * A row of panels, measured on the Framer site: #fafafa (or a tint), 32px
+ * padding, 16px corners, 24px apart. `size="sm"` is the 16px / 8px version
+ * some case studies use. A card can carry a check ("yes") or cross ("no")
+ * icon beside its title. The row stacks below 810px unless `stack` is false.
+ * `outline` is the plain version: no fill, a 1px #222 line, the title in
+ * body text centred in a 160px-tall card. `gap` overrides the 24px spacing.
+ * `cols` lays the cards out as a grid, [phone, tablet, desktop] across,
+ * instead of one row; `stack` is then ignored. `max` caps each card's width
+ * in px and centres the row. `above` sets the space between this row and
+ * the row above in px (24 by default). `titleMin` makes each title row at
+ * least that tall, as Framer's cards with an empty icon slot are. `top`
+ * keeps each card only as tall as its content instead of the row's height.
+ * `stackMax` caps each card's width in px while they're stacked on phones.
+ */
+interface Props {
+  items: {
+    label?: string;
+    title: string;
+    body?: string;
+    tint?: string;
+    icon?: 'yes' | 'no';
+  }[];
+  size?: 'sm' | 'lg';
+  stack?: boolean;
+  /** Body text in the secondary grey instead of black. */
+  muted?: boolean;
+  outline?: boolean;
+  /** Space between cards in px. */
+  gap?: number;
+  cols?: [number, number, number];
+  max?: number;
+  above?: number;
+  titleMin?: number;
+  top?: boolean;
+  stackMax?: number;
+}
+
+const {
+  items,
+  size = 'lg',
+  stack = true,
+  muted = false,
+  outline = false,
+  gap,
+  cols,
+  max,
+  above,
+  titleMin,
+  top = false,
+  stackMax,
+} = Astro.props;
+const vars = [
+  gap && `--gap: ${gap}px`,
+  max && `--card-max: ${max}px`,
+  above !== undefined && `margin-top: ${above}px`,
+  titleMin && `--title-min: ${titleMin}px`,
+  stackMax && `--stack-max: ${stackMax}px`,
+  cols && `--cols-m: ${cols[0]}; --cols-t: ${cols[1]}; --cols-d: ${cols[2]}`,
+]
+  .filter(Boolean)
+  .join('; ');
+---
+
+<div
+  class:list={['cards', size, { stack: stack && !cols, outline, grid: cols, capped: max, top }]}
+  style={vars || undefined}
+>
+  {
+    items.map((item) => (
+      <div class="card" style={item.tint ? `background: ${item.tint}` : undefined}>
+        {item.label && <p class="lead">{item.label}</p>}
+        <div class="title-row">
+          <p class="lead">{item.title}</p>
+          {item.icon && (
+            <svg
+              class:list={['icon', item.icon]}
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              role="img"
+              aria-label={item.icon === 'yes' ? 'Yes' : 'No'}
+            >
+              <circle cx="12" cy="12" r="7.25" />
+              {item.icon === 'yes' ? (
+                <path d="M9.75 12.75l.434.924c.343.733 1.37.775 1.772.073L14.25 9.75" />
+              ) : (
+                <path d="M9.75 9.75l4.5 4.5M14.25 9.75l-4.5 4.5" />
+              )}
+            </svg>
+          )}
+        </div>
+        {item.body && <p class:list={['body', { muted }]}>{item.body}</p>}
+      </div>
+    ))
+  }
+</div>
+
+<style>
+  .cards {
+    display: flex;
+    gap: var(--gap, 24px);
+  }
+
+  .card {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: var(--cs-surface-raised);
+  }
+
+  .top {
+    align-items: flex-start;
+  }
+
+  .capped {
+    justify-content: center;
+  }
+
+  .capped .card {
+    max-width: var(--card-max);
+  }
+
+  .lg .card {
+    padding: 32px;
+    border-radius: 16px;
+  }
+
+  .sm .card {
+    padding: 16px;
+    border-radius: 8px;
+  }
+
+  /* The line is drawn over the card, so it takes no space, as on Framer */
+  .outline .card {
+    min-height: 160px;
+    justify-content: center;
+    background: none;
+    box-shadow: inset 0 0 0 1px #222222;
+  }
+
+  .outline .lead {
+    font-size: var(--cs-size-body);
+    font-weight: 400;
+  }
+
+  .title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: var(--title-min, 0);
+  }
+
+  .lead {
+    font-size: var(--cs-size-lead);
+    font-weight: 600;
+    line-height: 1.5;
+  }
+
+  .body {
+    font-size: var(--cs-size-body);
+    line-height: 1.5;
+  }
+
+  .body.muted {
+    color: var(--cs-ink-secondary);
+  }
+
+  .icon {
+    flex: none;
+    width: 32px;
+    height: 32px;
+  }
+
+  .icon.yes {
+    color: var(--cs-yes);
+  }
+
+  .icon.no {
+    color: var(--cs-no);
+  }
+
+  @media (width < 810px) {
+    .cards.stack {
+      flex-direction: column;
+    }
+
+    /* Keeps a `max` cap where there's no stacked one */
+    .cards.stack .card {
+      max-width: var(--stack-max, var(--card-max, none));
+    }
+
+    /* On phones Framer puts the icon before the title, touching it */
+    .title-row:has(.icon) {
+      flex-direction: row-reverse;
+      justify-content: flex-end;
+      gap: 0;
+    }
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(var(--cols-m), minmax(0, 1fr));
+  }
+
+  @media (width >= 810px) {
+    .grid {
+      grid-template-columns: repeat(var(--cols-t), minmax(0, 1fr));
+    }
+  }
+
+  @media (width >= 1200px) {
+    .grid {
+      grid-template-columns: repeat(var(--cols-d), minmax(0, 1fr));
+    }
+  }
+</style>

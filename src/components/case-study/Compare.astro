@@ -1,0 +1,70 @@
+---
+/*
+ * Two versions of a passage side by side, as on the Genius case study: the
+ * first on the light grey panel, the second on a darker one, each with a
+ * small mono label. 16px apart, side by side from 810px, each only as tall
+ * as its text. Stacked on phones, each is at most 480px wide.
+ */
+interface Props {
+  before: string;
+  after: string;
+  beforeLabel?: string;
+  afterLabel?: string;
+}
+
+const { before, after, beforeLabel = 'Original', afterLabel = 'Rewritten' } = Astro.props;
+---
+
+<div class="compare">
+  <div class="side">
+    <p class="label">{beforeLabel}</p>
+    <p>{before}</p>
+  </div>
+  <div class="side after">
+    <p class="label">{afterLabel}</p>
+    <p>{after}</p>
+  </div>
+</div>
+
+<style>
+  .compare {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .side {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 480px;
+    padding: 32px;
+    border-radius: 16px;
+    background: var(--cs-surface-raised);
+  }
+
+  .side.after {
+    background: rgba(187, 187, 187, 0.25);
+  }
+
+  .label {
+    color: rgba(0, 0, 0, 0.5);
+    font-family: var(--font-mono);
+    font-size: var(--cs-size-label);
+    font-weight: 500;
+    text-transform: uppercase;
+  }
+
+  @media (width >= 810px) {
+    .compare {
+      flex-direction: row;
+      align-items: flex-start;
+    }
+
+    .side {
+      flex: 1 1 0;
+      min-width: 0;
+      max-width: none;
+    }
+  }
+</style>

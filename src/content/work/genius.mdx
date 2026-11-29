@@ -1,0 +1,216 @@
+---
+title: "Optimizing a Genius Article"
+pageTitle: "Matthew Thien — Genius"
+heading: "Rewriting a Genius article for first-time readers"
+tag: "Product design"
+client: "Coursework"
+cover: "../../assets/home/images/genius.png"
+order: 5
+readTime: "9m read"
+wordCount: "960 words"
+heroImage: "../../assets/work/genius/01-hero-genius-logo.png"
+heroAlt: "Genius logo"
+flushTop: true
+heroHeights: [277, 580, 800]
+role: "Content Designer"
+tools: "Figma, Figjam"
+timeline: "3 weeks"
+metaGap: 10
+cardTitle: "Rewriting a Genius article for first-time readers"
+tags: ["Writing", "Content design"]
+next: "rocket-pro-navigate"
+paragraphGap: 20
+---
+
+{/*
+  Framer's copy here mixes straight and curly quotes. Astro curls straight
+  ones in the text, so those are written {"'"} to keep them straight.
+
+  Built by hand from the live Framer page (matthewthien.com/genius), measured
+  2026-11-28 at 390, 1000, 1300, 1500 and 1920px wide. Every section has 48px
+  above and below at all widths. The first carousel and the hypothesis sit in
+  sections of their own, as on Framer.
+*/}
+
+<Section pad={[48, 48, 48]}>
+
+<Eyebrow nav="Project">Project overview</Eyebrow>
+
+## I audited Genius{"'"}s content, rewrote a jargon-heavy article, and tested both versions with readers.
+
+For my final project in my UX writing course, I chose to analyze the content of Genius{"'"}s core touchpoints and rewrote an article that used language that made it inaccessible to first-time readers.
+
+<Steps items={[
+  { title: 'Audit', body: 'Reviewed three Genius pages' },
+  { title: 'Rewrite', body: 'Rewrote one article in plain language' },
+  { title: 'Test', body: 'Two readers compared both versions' },
+  { title: 'Recommend', body: 'Set out changes and next tests' },
+]} />
+
+</Section>
+
+<Section pad={[48, 48, 48]}>
+
+<Eyebrow nav="Context">Context</Eyebrow>
+
+## Genius is a lyrics website that also publishes long-form music writing.
+
+Genius was founded in 2009 and has grown from lyric annotations into a broader home for musical knowledge. They{"'"}ve expanded to different content like music news and YouTube videos that showcase different artists from around the world.
+
+<Figure src="work/genius/02-context-genius-wordmark.png" alt="Genius wordmark" />
+
+</Section>
+
+<Section pad={[48, 48, 48]}>
+
+<Eyebrow>Logistics</Eyebrow>
+
+## I audited three pages that showcase Genius{"'"}s content at three levels: browsing, reading, and summarizing.
+
+I looked at three pages: **the home page, a featured article, and the {'"'}2025, In Review{'"'} page.** I chose these because together they show how Genius{"'"}s content works at three levels: browsing, reading, and summarizing. Each page provides different insight on the types of content that exist within the website.
+
+<Cards top stackMax={480} items={[
+  { title: 'Home page', body: 'Can someone scan headlines and images and decide what to read?' },
+  { title: 'Article page', body: 'Can someone get through long-form writing?' },
+  { title: '2025, In Review', body: 'Can someone take in a lot of information quickly?' },
+]} />
+
+</Section>
+
+<Section pad={[48, 48, 48]}>
+
+<Carousel label="The three pages audited" height={[283, 533, 686]} slideWidth={924} images={[
+  { src: 'work/genius/03-logistics-home-page.png', alt: 'The Genius home page' },
+  { src: 'work/genius/04-logistics-taemin-feature.png', alt: 'A Genius feature article on TAEMIN' },
+  { src: 'work/genius/05-logistics-jay-z-article.png', alt: 'The Genius article on JAY-Z and the Drake vs. Kendrick Lamar beef' },
+  { src: 'work/genius/06-logistics-2025-in-review.png', alt: 'The Genius “2025, In Review” page' },
+]} />
+
+</Section>
+
+<Section pad={[48, 48, 48]}>
+
+<Eyebrow nav="Audit">Audit</Eyebrow>
+
+## The voice was strong, but the content assumed too much.
+
+I reviewed each page against Nielsen Norman Group{"'"}s UX writing principles and uncovered several issues but also many highlights.
+
+<Carousel label="Audit findings for each page" panel images={[
+  { src: 'work/genius/07-audit-home-page-good.png', alt: 'Home page, good: metadata as content tags, large headlines and images, a clear voice and a pinball reading pattern' },
+  { src: 'work/genius/08-audit-home-page-bad.png', alt: 'Home page, bad: inconsistent headline tone and unexplained information' },
+  { src: 'work/genius/09-audit-article-page-good.png', alt: 'Article page, good: an easy framework and a comfortable line length' },
+  { src: 'work/genius/10-audit-article-page-bad.png', alt: 'Article page, bad: needs plain language, chunking and headers, and runs too long' },
+  { src: 'work/genius/11-audit-2025-in-review-good.png', alt: '2025, In Review, good: chunking, plain language and large images' },
+  { src: 'work/genius/12-audit-2025-in-review-bad.png', alt: '2025, In Review, bad: long lines, inconsistent heading fonts and a 1.19:1 contrast ratio' },
+]} />
+
+</Section>
+
+<Section pad={[48, 48, 48]}>
+
+<Eyebrow nav="Problem">Problem</Eyebrow>
+
+## The article assumed readers already knew the references.
+
+The article page stood out in the audit because of its severe usability issues. It used insider references with no explanation, and its length made it feel like work to get through. There were whole paragraphs of only quotes that weren{"'"}t visually distinct from other paragraphs. The article utilized heavy use of slang that made it harder for readers to understand.
+
+<Figure src="work/genius/13-problem-issues-diagram.png" alt="Insider references, a long and dense structure, and heavy use of slang together make the article challenging to read" />
+
+</Section>
+
+<Section pad={[48, 48, 48]}>
+
+<Eyebrow nav="Solution">Solution</Eyebrow>
+
+## I made three updates to the article to increase readability.
+
+<div class="cs-group loose">
+<div class="cs-group">
+
+### Adjusted tone and voice
+
+I made the tone and voice more consistent with Genius and also one that is more akin to a news article.
+
+<Compare
+  before="One of the juiciest bits of the Q&A comes when Jay shares his thoughts on the historic 2024 beef between Drake and Kendrick Lamar. Given Jay’s history with rap battles—his all-out war with Nas remains the stuff of legend—one might expect Hov to be in favor of lyrical skirmishes. But given today’s vicious social media landscape, Jay’s not sure he’s a fan."
+  after="One of the most interesting parts of the Q&A comes when Jay shares his thoughts on the historic 2024 public feuds between Drake and Kendrick Lamar. Jay is known around the world for many reasons, one being his own public grudge against Nas. Because of this, one might expect Jay to be in favor of lyrical battles. But given today’s vicious social media landscape, Jay had mixed feelings about it."
+/>
+
+</div>
+<div class="cs-group">
+
+### Plain language
+
+The original named people and references without explaining them. I modified the language to make it more plain, increasing accessibility and understandability.
+
+<Compare
+  before="Hov told ‘GQ’ that he’s not sure battling still has a place in hip-hop."
+  after="Jay-Z tells ‘GQ’ that rap battles might be outdated"
+/>
+
+</div>
+<div class="cs-group">
+
+### Clearer visual structure
+
+Large quote blocks looked the same as body copy. I added visual differences between quote paragraphs and regular paragraphs so the structure is clear at a glance.
+
+<BeforeAfter
+  before={{ src: 'work/genius/15-solution-before.png', alt: 'The original article, its quote paragraphs set like the body text' }}
+  after={{ src: 'work/genius/14-solution-after.png', alt: 'The rewritten article, its quote paragraphs set apart from the body text' }}
+/>
+
+</div>
+</div>
+
+</Section>
+
+<Section pad={[48, 48, 48]}>
+
+<Eyebrow nav="Testing">Usability testing</Eyebrow>
+
+## I conducted usability tests to see the impact of the changes.
+
+To validate the changes that I made to the article, I tested both with two participants with the goal of answering the question: **Does rewriting the article using UX writing principles improve reader comprehension and ease of use?**
+
+To get a better understanding of how the tests were conducted, view the testing plan:
+
+<Cta href="https://drive.google.com/file/d/1v4XQEGtRA7c8bhXLSnfAqo6BKU4bOacP/view?usp=sharing" label="View Testing Plan PDF" />
+
+</Section>
+
+<Section pad={[48, 48, 48]}>
+
+<Statement label="Hypothesis">The rewritten version will yield better results on comprehension questions and perceived clarity than the original.</Statement>
+
+</Section>
+
+<Section pad={[48, 48, 48]}>
+
+<Eyebrow nav="Findings">Findings</Eyebrow>
+
+## The original was hard to follow, while the rewrite was easier to understand and read.
+
+**The results supported my hypothesis but it{"'"}s hard to make the claim that it{"'"}s correct because I only had two participants. Both participants preferred the rewritten version over the original one. They preferred the new version’s content structure, tone, and vocabulary choices more than that of the original. Both participants mentioned that they were able to understand the rewritten content more and the participant who read the rewritten version scored better on initial comprehension.**
+
+<QuoteCards items={[
+  { quote: '"The rewritten version was more broken down."', by: 'Participant A' },
+  { quote: '"The partitioning made it easier to read."', by: 'Participant B' },
+  { quote: '"I\'m not losing focus reading this one. [rewritten version]"', by: 'Participant B' },
+  { quote: '"This one [rewritten version] isn\'t as dense."', by: 'Participant A' },
+]} />
+
+</Section>
+
+<Section pad={[48, 48, 48]}>
+
+<Eyebrow nav="Recommendations">Recommendations</Eyebrow>
+
+## I recommend visually differentiating elements that serve different functions and utilizing plain language.
+
+While I can say to make the changes that I did, it’s hard to justify because I am only redesigning it in a vacuum. When there are changes in tone and voice, it can’t be done only for one article; it would have to persist throughout the whole platform but, the issue is that it would erase some of the identity of Genius. That editorial style could stay but the use of jargon can be reduced to lower the cognitive load. For example, replacing Hov with JayZ or replacing K.Dot with Kendrick Lamar.
+
+While changes in tone and voice is difficult, I believe that structural changes like differentiating the design of those chunks of quotes is necessary and possible. That can also be adopted in other articles about these interviews easily. Providing those chunks some visual differences like a background or indenting it a little would make the reading experience better and improve readability.
+
+</Section>

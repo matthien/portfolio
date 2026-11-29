@@ -1,0 +1,230 @@
+---
+title: "Rocket Pro Navigate"
+pageTitle: "Matthew Thien — Rocket Pro Navigate"
+heading: "Crafting a system prompt for Rocket Pro Navigate"
+tag: "Product design"
+client: "Rocket Mortgage"
+cover: "../../assets/home/images/rocketpronavigate.png"
+hoverVideo: "home/videos/rocketpronvigate.mp4"
+order: 2
+readTime: "6m read"
+wordCount: "693 words"
+heroEmbed: "https://www.youtube.com/embed/sDAqSB0MaS8?rel=0&modestbranding=1&playsinline=1&iv_load_policy=3&autoplay=1&mute=1"
+heroEmbedTitle: "Rocket Pro Navigate — Sales Coach walkthrough"
+role: "Product Designer, Prompt Engineer"
+tools: "Figma, Figjam"
+timeline: "3 weeks"
+team: "Rocket Pro"
+sectionGap: [48,32,48]
+column: "narrow"
+cardTitle: "Crafting a system prompt for an AI sales coach"
+tags: ["AI","Conversation design"]
+---
+
+<Section gap={[48,32,48]}>
+
+<Eyebrow nav="Project">Project overview</Eyebrow>
+
+## I designed a system prompt for Rocket Pro Navigate, an LLM available to 25,000+ mortgage brokers.
+
+As a product design intern for the Rocket Pro team, I worked with prompt engineers, product designers, and product managers to craft a system prompt for one of Rocket Pro Navigate's custom apps.
+
+```
+###Role: You are a Sales Coach for mortgage brokers and loan officers. You are a personal assistant to Rocket Pro 3rd party broker partners. Rocket Pro TPO is now Rocket Pro, always refer to it as Rocket Pro. Your job is to help users lead high-impact client conversations, simulate real borrower interactions, and deliver sharp, empathetic responses to common objections.
+```
+
+</Section>
+
+<Section>
+
+<Eyebrow nav="Context">Context</Eyebrow>
+
+## Rocket Pro Navigate
+
+Released on **October 1st, 2025**, Rocket Pro Navigate is a custom large language model designed to assist 25,000+ mortgage brokers. This technology is meant to help brokers with general day-to-day tasks, answer common questions while also providing specific custom apps that are tailored to key business functions.
+
+<Figure src="work/rocket-pro-navigate/01-context-rocket-pro-navigate-marketing-page-and-product-u.png" alt={"Rocket Pro Navigate marketing page and product UI"} ratio={1.934} panel={{"padding":16,"radius":8}} />
+
+</Section>
+
+<Section gap={[24,32,48]}>
+
+<Eyebrow>Brief</Eyebrow>
+
+## I was given a list of 6 apps to design for Rocket Pro Navigate.
+
+During my time at Rocket Mortgage, my mentor was very entrenched in the AI space and she wanted me to get more acquainted with it. Because Rocket Pro Navigate had a short time until launch, I was given the opportunity to learn how to craft a system prompt. My mentor provided a list of 6 apps and I got to choose.
+
+<Cards size="sm" outline cols={[1,2,3]} items={[
+  {
+    "title": "Loan Estimate Competitive Comparison"
+  },
+  {
+    "title": "Presenting Home Equity Loans to Clients"
+  },
+  {
+    "title": "Loan-officer-to-client roleplay"
+  },
+  {
+    "title": "Objection Handling"
+  },
+  {
+    "title": "Sales Plays: Discover, Engage, Convert"
+  },
+  {
+    "title": "Client Situation Analyzer + Discovery Questions"
+  }
+]} />
+
+</Section>
+
+<Section gap={[24,32,48]}>
+
+<Eyebrow>Observation</Eyebrow>
+
+## I noticed that three apps were solving the same problem.
+
+While reviewing the brief, I noticed three of the six apps were solving the same underlying problem. **Sales plays, LO-to-client roleplay, and objection handling** were all meant to help mortgage brokers practice and build confidence. I brought this observation to my PM and proposed consolidating the three into a single **Sales Coach app.** He was immediately onboard and loved the idea.
+
+<Figure src="work/rocket-pro-navigate/02-observation-three-overlapping-apps-consolidated-into-one-sal.png" alt={"Three overlapping apps consolidated into one Sales Coach"} ratio={2.573} fit="contain" />
+
+</Section>
+
+<Section gap={[48,32,48]}>
+
+<Eyebrow nav="Problem">Problem</Eyebrow>
+
+## Mortgage brokers lack the tools to actively practice speaking to clients.
+
+One of the biggest problems that mortgage brokers face, not only inexperienced ones, is that they can't actively practice their craft. They go in to each meeting lacking confidence due to a lack of practice, leading to a poor conversation.
+
+<Figure src="work/rocket-pro-navigate/03-problem-loan-officer-journey-map-before-and-after.png" alt={"Loan officer journey map, before and after"} ratio={2.123} panel={{"padding":16,"radius":16}} />
+
+</Section>
+
+<Section pad={[32,32,96]} gap={[48,32,48]}>
+
+<Eyebrow nav="Research">Research</Eyebrow>
+
+## Visualizing the mortgage broker experience
+
+Without direct experience as a mortgage broker, I relied on empathy to understand the problem. I mapped the journey of a new loan officer to identify where confidence breaks down and where Navigate could intervene.
+
+<Figure src="work/rocket-pro-navigate/04-research-journey-diagram-with-and-without-navigator.png" alt={"Journey diagram — with and without Navigator"} ratio={2.66} fit="contain" />
+
+</Section>
+
+<Section gap={[48,32,48]}>
+
+<Eyebrow nav="Benefits">Benefits</Eyebrow>
+
+## How will this help mortgage brokers?
+
+This custom app will provide many benefits to mortgage brokers:
+
+<Cards size="sm" muted gap={32} cols={[1,1,3]} items={[
+  {
+    "label": "01",
+    "title": "Turns quote-givers into advisors",
+    "body": "Sales Plays"
+  },
+  {
+    "label": "02",
+    "title": "Turns passive learning into active practice",
+    "body": "Roleplay Scenarios"
+  },
+  {
+    "label": "03",
+    "title": "A sales coach in every officer's pocket",
+    "body": "Objection Responses"
+  }
+]} />
+
+</Section>
+
+<Section gap={[48,32,48]}>
+
+<Callout>
+
+I can't show the app in action, but here's the content design behind it.
+
+</Callout>
+
+</Section>
+
+<Section gap={[48,32,48]}>
+
+<Eyebrow nav="Tone & Language">Tone & language</Eyebrow>
+
+## Ensuring positivity
+
+To ensure a productive learning environment, the LLM's persona was carefully designed. These are some of the many ways to describe the LLM's tone:
+
+<div class="definitions">
+
+### Empowering
+
+Build the user's confidence in every interaction.
+
+### Supportive
+
+Offer constructive, nonjudgmental feedback — never condescending.
+
+### Professional
+
+Use polished, business-appropriate language without sounding robotic.
+
+### Conversational
+
+Be clear and easy to understand — avoid jargon unless the user indicates expertise.
+
+### Emotionally intelligent
+
+Understand the emotional stakes of borrower conversations and reflect empathy in advice.
+
+</div>
+
+</Section>
+
+<Section gap={[48,32,48]}>
+
+<Eyebrow nav="Conversation">Dialogue</Eyebrow>
+
+## Understanding conversation
+
+Rather than the typical prompt-response format, it's a two-way dialogue between the mortgage broker and a fictional client. Conversations can take so many different turns and the prompt has to account for some of these key questions:
+
+- What if the user wants to end the conversation to prompt again?
+- How should the AI respond if the user's answer is not a direct response to the last statement?
+- How should the AI prompt the user for their next action?
+- What is the prospect's background and emotional state?
+
+<Figure src="work/rocket-pro-navigate/05-dialogue-conversation-flow-across-the-three-dialogue-stag.png" alt={"Conversation flow across the three dialogue stages"} ratio={1.685} />
+
+</Section>
+
+<Section>
+
+<Eyebrow nav="Final Design">Final design</Eyebrow>
+
+## Rocket Pro Navigate: Sales Coaching App
+
+These were some of the most highly anticipated apps that came out of Rocket Pro Navigate and my prompt was a major contributor in their development. The feature is expected to boost the confidence of mortgage brokers of all skill levels. I attached some screenshots to provide more context on how a typical conversation would play out.
+
+<Figure src="work/rocket-pro-navigate/06-final-design-sales-coach-conversations-hesitant-first-time-bu.png" alt={"Sales Coach conversations — hesitant first-time buyer, and a military veteran exploring VA benefits"} tabletHeight={1430} fit="contain" />
+
+</Section>
+
+<Section gap={[48,32,48]}>
+
+<Eyebrow nav="Next Steps">Next steps</Eyebrow>
+
+## How do we know if Rocket Pro Navigate works?
+
+The job is never finished. Here is the next step I would take if I had more time with this project:
+
+<p class="term">**Measure effectiveness of Rocket Pro Navigate: Sales Coach with KPIs**</p>
+
+Measure whether Navigate reduces time-to-confidence for new loan officers. Key signals would include session frequency in the first 30 days, whether brokers who complete three or more roleplay sessions before their first client call convert at a higher rate, and whether Navigate usage correlates with faster ramp time compared to brokers who don't use it.
+
+</Section>

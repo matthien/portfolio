@@ -1,0 +1,289 @@
+---
+title: "ClassPass Unofficial Design System"
+pageTitle: "Matthew Thien — Classpass Design System"
+heading: "Building an unofficial design system for ClassPass"
+tag: "Product design"
+client: "Coursework"
+cover: "../../assets/home/images/classpass.png"
+order: 3
+readTime: "10m read"
+wordCount: "1,063 words"
+heroImage: "../../assets/work/classpass-design-system/01-hercules-design-system-cover.png"
+heroAlt: "Hercules design system cover"
+heroBand: "#0000c4"
+heroBandHeight: 800
+heroBandFrom: "desktop"
+heroCta: {"label":"Explore Hercules Design System","href":"https://zeroheight.com/31d8c3e8e"}
+role: "Product Designer, UX Researcher"
+tools: "Figma, ZeroHeight"
+timeline: "8 weeks"
+team: "4 Design System Leads"
+cardTitle: "Building an unofficial design system for ClassPass"
+tags: ["Design system","Product design"]
+next: "rocket-pro-notifications"
+nextMax: 840
+paragraphGap: 20
+listGap: 20
+---
+
+<Section pad={[32,64,48]} gap={[48,112,48]} wideMax={840} textMax={700}>
+
+<Eyebrow nav="Context">Context</Eyebrow>
+
+## ClassPass is a monthly membership that enables you to book fitness services via their app.
+
+ClassPass’ parent company recently merged with another fitness giant, increasing their company evaluation to $7.5B.
+
+<Figure src="work/classpass-design-system/02-context-classpass-and-mindbody-merged.png" alt={"ClassPass and Mindbody, merged"} height={140} />
+
+</Section>
+
+<Section wideMax={840} textMax={700}>
+
+<Eyebrow nav="Problem">Problem</Eyebrow>
+
+## ClassPass is worth $7.5B but there are still major inconsistencies on the mobile app
+
+<Cards titleMin={32} items={[
+  {
+    "title": "Excessive text styles",
+    "body": "There is an excessive amount of text styles that exist within the app."
+  },
+  {
+    "title": "Inconsistent button styles",
+    "body": "Button styles are used inconsistently within the core flows."
+  }
+]} />
+
+</Section>
+
+<Section wideMax={840} textMax={700}>
+
+<Eyebrow>Solution</Eyebrow>
+
+## Introducing Hercules Design System
+
+Hercules is an unofficial design system built by reverse-engineering the ClassPass product. The name reflects a core ClassPass value, no pain, no gain.
+
+<Figure src="work/classpass-design-system/hercules-walkthrough.mp4" alt={"Hercules wordmark"} panel />
+
+</Section>
+
+<Section wideMax={840}>
+
+<Eyebrow nav="Deconstructing">Part 1</Eyebrow>
+
+## Deconstructing the ClassPass mobile app
+
+Before designing the system, we had to understand what we were working with. That meant identifying the key components and foundational elements of what we believe are the ClassPass mobile app’s most visited pages: **Home, Studio, Search, and Workouts.**
+
+We began bucketing every single UI element into atoms, molecules, and organisms, as per Brad Frost’s atomic design guidelines. Atomic design gave us a common framework so we could hand off work without confusion
+
+<div class="cs-note">
+
+*ClassPass has both a website and a mobile app but because users mainly utilize the app to book their services, it would be more impactful to standardize that.
+
+</div>
+
+<Figure src="work/classpass-design-system/04-part-1-atoms-molecules-and-organisms-across-four-flows.png" alt={"Atoms, molecules and organisms across four flows"} ratio={1.536} />
+
+</Section>
+
+<Section wideMax={840}>
+
+<Eyebrow>Identifying the problem</Eyebrow>
+
+## Uncovering the inconsistencies in typography and buttons
+
+While deconstructing, we found glaring issues that we couldn’t ignore. We identified **14 different styles** in total and **inconsistent usage of button styles.** As the fitness industry consolidates and ClassPass grows, the need for consistency increases as it is a core piece of good branding.
+
+<Figure src="work/classpass-design-system/05-identifying-the-problem-screenshot-of-the-typography-styles-we-found.png" alt={"Screenshot of the typography styles we found"} ratio={1.536} caption={"Screenshot of the typography styles we found"} labelCaption />
+
+<Figure src="work/classpass-design-system/06-identifying-the-problem-screenshot-of-the-button-styles-we-found.png" alt={"Screenshot of the button styles we found"} ratio={1.536} caption={"Screenshot of the button styles we found"} labelCaption />
+
+</Section>
+
+<Section wideMax={840}>
+
+<Eyebrow>Principles</Eyebrow>
+
+## Defining the principles that guide Hercules
+
+Before building components or defining tokens, the system needed a set of principles to guide every decision that followed and ensure consistency across the system at scale. In hindsight, our principles were not referenced enough. If I had the opportunity to do this again, I’d establish principles at the very start and use them as a filter for every component decision.
+
+<Cards gap={16} items={[
+  {
+    "title": "Clarity over cleverness",
+    "body": "Understandable and usable"
+  },
+  {
+    "title": "Frictionless by default",
+    "body": "Low commitment: ClassPass’s core promise, built into the system"
+  }
+]} />
+
+<Cards gap={16} above={16} items={[
+  {
+    "title": "Inclusive by construction",
+    "body": "Accessible and inclusive, not bolted on"
+  },
+  {
+    "title": "Crafted with feeling",
+    "body": "Enjoyable, delightful, human"
+  }
+]} />
+
+<Cards max={480} above={16} items={[
+  {
+    "title": "Consciously scalable",
+    "body": "Built to grow without breaking"
+  }
+]} />
+
+</Section>
+
+<Section wideMax={840}>
+
+<Eyebrow nav="UI Kit">Part 2</Eyebrow>
+
+## Building the UI Kit
+
+After identifying a problem, we moved into building a scalable and efficient design system that can alleviate those issues. Using Figma, we created a comprehensive UI kit with **proper foundations, reusable components, and modular patterns** to streamline the design and development process.
+
+<Figure src="work/classpass-design-system/07-part-2-the-hercules-ui-kit-in-figma.png" alt={"The Hercules UI kit in Figma"} ratio={1.778} fit="contain" />
+
+<Cta href="https://www.figma.com/community/file/1625951110072353698" label={"Explore Hercules Design System"} above={8} />
+
+</Section>
+
+<Section wideMax={840}>
+
+<Eyebrow nav="Tokens">Token system</Eyebrow>
+
+## Raw, primitive, and semantic tokens
+
+Hercules uses a three-tier token architecture.
+
+- Raw tokens define the base values — every color, size, and weight available in the system.
+- Primitive tokens give those values meaning by organizing them into a structured palette.
+- Semantic tokens tie everything to intent, mapping values to specific use cases like surface, text, and interactive states.
+
+This hierarchy keeps the system flexible at the foundation and consistent at the surface. We chose to utilize the **kebab-case** because it’s a widely used system that designers and developers everywhere can understand.
+
+<Figure src="work/classpass-design-system/08-token-system-the-three-token-tiers.png" alt={"The three token tiers"} crop={{"height":[311],"width":[null,679,716,848]}} />
+
+</Section>
+
+<Section wideMax={840}>
+
+<Eyebrow>Contributions</Eyebrow>
+
+## Standardizing color, spacing, and layout grids
+
+I standardized the color system to ensure that decisions are intentional and consistent across every component and screen. Instead of designers and developers picking raw hex vales, every color in the UI now connects to a token with a defined purpose. This makes the system easier to maintain, scale, and hand off.
+
+<Figure src="work/classpass-design-system/09-contributions-the-standardized-color-system.png" alt={"The standardized color system"} crop={{"height":[null,633],"width":[null,"76.24%",741.3]}} />
+
+I also standardized the spacing system across the UI. There are now 11 different spacing tokens that are referenced for semantic tokens. This makes layouts feel cohesive, speeds up design decisions, and ensures engineering implements spacing the same way every time.
+
+<Figure src="work/classpass-design-system/10-contributions-the-11-spacing-tokens.png" alt={"The 11 spacing tokens"} crop={{"ratio":[1.536,null],"height":[null,686],"width":["67.56%","67.56%",711.9]}} />
+
+I established a 4-column responsive grid system based on common breakpoint standards. This ensures that every screen is structured the same way with consistent margins, gutters, and padding.
+
+<Figure src="work/classpass-design-system/11-contributions-the-4-column-responsive-grid.png" alt={"The 4-column responsive grid"} crop={{"ratio":[1.536,null],"height":[null,662],"width":["52.57%","52.57%",534.5]}} />
+
+</Section>
+
+<Section wideMax={840}>
+
+<Eyebrow>Core components</Eyebrow>
+
+## Core components & patterns
+
+The Hercules design system documents recurring designs found across the ClassPass product. This allows designers and developers to build with confidence and with speed. It also ensures consistency; every button, card, and carousel behaves the same way across the product.
+
+<Figure src="work/classpass-design-system/12-core-components-core-components-and-patterns.png" alt={"Core components and patterns"} ratio={1.536} fit="contain" />
+
+</Section>
+
+<Section wideMax={840}>
+
+<Eyebrow nav="Test Results">User testing</Eyebrow>
+
+## Designers love our system but it can be improved
+
+After our initial prototype, we conducted **3 user tests** with other designers in our class. We asked our participants to recreate a screen using our design system and 3/3 successfully completed the task.
+
+The test also revealed some **typography issues** within the containers that house the UI elements. That pushed us to revisit the visual hierarchy of the UI kit before pushing to public. Our designers had this to say:
+
+<MediaAside src="work/classpass-design-system/13-user-testing-user-test-session.png" alt={"User test session"} width={344} height={459} quotes={["“The process was pretty straightforward.”","“There wasn’t really anything confusing.”"]} />
+
+</Section>
+
+<Section wideMax={840}>
+
+<Eyebrow nav="Documentation">Documentation</Eyebrow>
+
+## More than just a UI kit
+
+A design system is more than a UI kit; it’s a shared language that requires documentation, context, and rationale behind every decision. Hercules is documented in **ZeroHeight**, where design principles, accessibility standards, components, and best practices live in one accessible place.
+
+<Figure src="work/classpass-design-system/hercules-walkthrough.mp4" alt={"Hercules documented in ZeroHeight"} panel />
+
+<Cta href="https://zeroheight.com/31d8c3e8e" label={"View Documentation"} above={32} />
+
+</Section>
+
+<Section wideMax={840}>
+
+<Eyebrow>Adoption</Eyebrow>
+
+## Tracking KPIs for success
+
+How would we know if the design system works? If ClassPass were to implement Hercules, there would be specific KPIs that could be tracked to act as proof of concept.
+
+<Cards gap={10} items={[
+  {
+    "title": "Percentage of components reused",
+    "body": "If percentage is high, that means that designers/developers are spending less time remaking components."
+  },
+  {
+    "title": "Time saved per designer/developer for designs",
+    "body": "Time saved on designs could mean faster implementation"
+  }
+]} />
+
+<Cards gap={10} above={10} items={[
+  {
+    "title": "Accessibility compliance scores",
+    "body": "Hercules enforces accessibility at its core. When screens are built with components from Hercules, those accessibility standards are inherited."
+  },
+  {
+    "title": "Booking conversion rates",
+    "body": "While not a direct translation, if booking coversion rates go up, that could be a positive sign for the design. That means that there are no bumps in the journey and the design system is working."
+  }
+]} />
+
+</Section>
+
+<Section wideMax={840}>
+
+<Eyebrow>Next steps</Eyebrow>
+
+## Expand Hercules to be more comprehensive
+
+With more time, we would expand the design system to contain UI elements from the whole app. As of version 1, we only deconstructed four of the main flows but the goal is a complete, living system that scales with the product.
+
+</Section>
+
+<Section wideMax={840}>
+
+<Eyebrow nav="Outcome">Outcome</Eyebrow>
+
+## We built a design system for ClassPass from 0 -\> 1
+
+Upon completion, we pitched our design system in a fictional meeting with C-suite members. We were able to clearly communicate why a design system matters, how it supports efficient cross-functional collaboration, and how it can benefit ClassPass as it grows.
+
+<Figure src="work/classpass-design-system/15-outcome-the-hercules-pitch.jpg" alt={"The Hercules pitch"} ratio={1.536} max={840} />
+
+</Section>

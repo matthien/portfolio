@@ -1,0 +1,54 @@
+---
+/*
+ * Top bar on case study pages, as on the Framer site: initials on the left,
+ * the site's main links on the right. 24px padding, 40px sides from 810px.
+ */
+import { nav } from '../../lib/site';
+---
+
+<nav class="top-nav" aria-label="Main">
+  <a class="link" href="/">MT</a>
+  <ul class="links" role="list">
+    {
+      nav.map((item) => (
+        <li>
+          <a class="link" href={item.href}>
+            {item.label}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+
+<style>
+  .top-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 24px;
+  }
+
+  .links {
+    display: flex;
+    gap: 32px;
+  }
+
+  .link {
+    font-size: var(--cs-size-body);
+    line-height: 1.5;
+    color: var(--ink);
+  }
+
+  @media (hover: hover) {
+    .link:hover {
+      color: var(--cs-ink-secondary-solid);
+    }
+  }
+
+  @media (width >= 810px) {
+    .top-nav {
+      padding-inline: 40px;
+    }
+  }
+</style>

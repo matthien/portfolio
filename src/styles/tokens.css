@@ -115,6 +115,28 @@
   /* Stacking */
   --z-menu: 50;
   --z-menu-button: 60;
+
+  /*
+   * Case study pages. These match the case studies on the Framer site, which
+   * use their own type scale and colors. Breakpoints there: tablet 810px,
+   * desktop 1200px, wide 1440px.
+   */
+  --cs-size-display: 2.5rem;
+  --cs-size-heading: 1.75rem;
+  --cs-size-lead: 1.15rem;
+  --cs-size-body: 1rem;
+  --cs-size-label: 0.8rem;
+  --cs-ink-secondary: rgba(117, 117, 117, 0.75);
+  --cs-ink-secondary-solid: #757575;
+  --cs-ink-tertiary: #a3a3a3;
+  --cs-surface-raised: #fafafa;
+  --cs-surface-subtle: #f5f5f5;
+  --cs-divider: #cccccc;
+  --cs-yes: #2d6338;
+  --cs-no: #7a2727;
+  --cs-row-max: 1200px;
+  --cs-column-max: 720px;
+  --cs-text-max: 800px;
 }
 
 /*

@@ -1,0 +1,321 @@
+---
+/*
+ * One image or video in a case study. `src` is relative to src/assets,
+ * e.g. "work/rocket-pro-notifications/04-problem.png". An .mp4 plays as a
+ * muted loop while it is on screen.
+ *
+ * `ratio` (width / height) and `fit` reproduce the box the Framer site puts
+ * each asset in: the box keeps the ratio and the asset is cropped ("cover")
+ * or letterboxed ("contain") inside it. `height` instead fixes the box at
+ * that many px tall at every width. Without either, the asset shows at its
+ * own proportions. `tabletHeight` fixes the height from 810px only; below
+ * that the asset shows at its own proportions.
+ *
+ * `crop` is for boxes Framer sizes separately at each breakpoint, [phone,
+ * tablet (810px+), desktop (1200px+), wide (1440px+)]; a three-item list
+ * keeps the desktop value from 1440px. `height` fixes the box in px and
+ * `ratio` sizes it by width / height; the image is centred in it at its own
+ * proportions, `width` px wide (the box's width without one), and anything
+ * outside the box is cut off. Where a breakpoint has neither height nor
+ * ratio, the asset shows at its own proportions.
+ *
+ * `panel` sets the asset on a light grey panel: 32px padding and 16px
+ * corners, or the padding and radius given. `radius` rounds the asset's own
+ * corners. Captions can use **bold**.
+ */
+import { Image } from 'astro:assets';
+import { imageAsset } from '../../lib/assets';
+import { videoUrl } from '../../lib/videos';
+
+interface Props {
+  src: string;
+  alt: string;
+  caption?: string;
+  ratio?: number;
+  /** Fixed box height in px, for assets Framer sizes by height rather than ratio. */
+  height?: number;
+  fit?: 'cover' | 'contain';
+  /** Fixed box height in px from 810px wide; the asset's own proportions below. */
+  tabletHeight?: number;
+  panel?: boolean | { padding: number; radius: number };
+  /** Corner radius of the asset itself, in px. */
+  radius?: number;
+  /** Centre the caption under the asset (FigureRow does). */
+  centerCaption?: boolean;
+  /** Set the caption like an eyebrow: small grey mono, centred, 8px below. */
+  labelCaption?: boolean;
+  /** "half" sits the asset centred at half the column width from 810px. */
+  size?: 'full' | 'half';
+  /** Image sizes hint. FigureRow passes a smaller one. */
+  sizes?: string;
+  crop?: Crop;
+  /** Width cap in px; the figure is centred in the column. */
+  max?: number;
+}
+
+type Tiers = (number | null)[];
+interface Crop {
+  height?: Tiers;
+  ratio?: Tiers;
+  /** px, or any CSS width such as "76%" of the box */
+  width?: (number | string | null)[];
+}
+
+const {
+  src,
+  alt,
+  caption,
+  ratio,
+  height,
+  tabletHeight,
+  fit = 'cover',
+  panel = false,
+  radius,
+  centerCaption = false,
+  labelCaption = false,
+  size = 'full',
+  sizes = '(width >= 1200px) 920px, (width >= 810px) 720px, calc(100vw - 32px)',
+  crop,
+  max,
+} = Astro.props;
+const isVideo = src.endsWith('.mp4');
+const radiusStyle = radius ? `border-radius: ${radius}px` : '';
+
+/* One set of variables per breakpoint for the .crop rules below */
+const tier = <T,>(list: (T | null)[] | undefined, i: number) =>
+  list?.[Math.min(i, list.length - 1)] ?? null;
+const cropStyle = crop
+  ? ['m', 't', 'd', 'w']
+      .map((name, i) => {
+        const h = tier(crop.height, i);
+        const r = tier(crop.ratio, i);
+        const w = tier(crop.width, i);
+        const boxed = h !== null || r !== null;
+        return [
+          `--h-${name}: ${h !== null ? `${h}px` : 'auto'}`,
+          `--ar-${name}: ${r ?? 'auto'}`,
+          `--w-${name}: ${w === null ? '100%' : typeof w === 'number' ? `${w}px` : w}`,
+          `--pos-${name}: ${boxed ? 'absolute' : 'static'}`,
+          `--tr-${name}: ${boxed ? '-50% -50%' : 'none'}`,
+        ].join('; ');
+      })
+      .join('; ')
+  : '';
+const shapeStyle = crop
+  ? cropStyle
+  : height
+  ? `height: ${height}px; --fit: ${fit}`
+  : ratio
+    ? `aspect-ratio: ${ratio}; --fit: ${fit}`
+    : tabletHeight
+      ? `--tablet-h: ${tabletHeight}px; --fit: ${fit}`
+      : '';
+const boxStyle = [shapeStyle, radiusStyle].filter(Boolean).join('; ') || undefined;
+const panelStyle =
+  [
+    typeof panel === 'object' && `--panel-pad: ${panel.padding}px; --panel-r: ${panel.radius}px`,
+    max && `max-width: ${max}px; margin-inline: auto`,
+  ]
+    .filter(Boolean)
+    .join('; ') || undefined;
+
+/* "**Design 1:** All notifications" -> bold prefix, plain rest */
+const captionParts = caption
+  ? caption.split(/(\*\*[^*]+\*\*)/).filter(Boolean).map((part) => ({
+      bold: part.startsWith('**'),
+      text: part.replace(/^\*\*|\*\*$/g, ''),
+    }))
+  : [];
+---
+
+<figure class:list={['figure', size, { panel: Boolean(panel) }]} style={panelStyle}>
+  <div
+    class:list={[
+      'frame',
+      crop
+        ? 'crop'
+        : { boxed: ratio || height, 'tablet-boxed': tabletHeight && !ratio && !height },
+    ]}
+    style={boxStyle}
+  >
+    {
+      isVideo ? (
+        <video
+          class="case-video"
+          src={videoUrl(src)}
+          aria-label={alt}
+          muted
+          loop
+          playsinline
+          preload="metadata"
+          controls
+        />
+      ) : (
+        <Image src={imageAsset(src)} alt={alt} widths={[720, 1080, 1440]} sizes={sizes} />
+      )
+    }
+  </div>
+  {
+    caption && (
+      <figcaption class:list={{ center: centerCaption, label: labelCaption }}>
+        <span>{captionParts.map((part) => (part.bold ? <strong>{part.text}</strong> : part.text))}</span>
+      </figcaption>
+    )
+  }
+</figure>
+
+<script>
+  /*
+   * Without JavaScript the videos show their controls. With it, they play
+   * muted while on screen and pause off screen. Reduced-motion visitors keep
+   * the controls and start them by hand.
+   */
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const videos = document.querySelectorAll<HTMLVideoElement>('video.case-video');
+
+  if (!reduced) {
+    const observer = new IntersectionObserver((entries) => {
+      for (const { target, isIntersecting } of entries) {
+        const video = target as HTMLVideoElement;
+        if (isIntersecting) video.play().catch(() => {});
+        else video.pause();
+      }
+    });
+    videos.forEach((video) => {
+      video.controls = false;
+      observer.observe(video);
+    });
+  }
+</script>
+
+<style>
+  .frame {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .frame :global(img),
+  .case-video {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .boxed :global(img),
+  .boxed .case-video {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    object-fit: var(--fit);
+  }
+
+  /* Per-breakpoint boxes; the variables come from the `crop` prop */
+  .crop {
+    height: var(--h-m);
+    aspect-ratio: var(--ar-m);
+  }
+
+  .crop :global(img),
+  .crop .case-video {
+    position: var(--pos-m);
+    top: 50%;
+    left: 50%;
+    translate: var(--tr-m);
+    width: var(--w-m);
+    max-width: none;
+    height: auto;
+  }
+
+  @media (width >= 810px) {
+    .crop {
+      height: var(--h-t);
+      aspect-ratio: var(--ar-t);
+    }
+
+    .crop :global(img),
+    .crop .case-video {
+      position: var(--pos-t);
+      translate: var(--tr-t);
+      width: var(--w-t);
+    }
+  }
+
+  @media (width >= 1200px) {
+    .crop {
+      height: var(--h-d);
+      aspect-ratio: var(--ar-d);
+    }
+
+    .crop :global(img),
+    .crop .case-video {
+      position: var(--pos-d);
+      translate: var(--tr-d);
+      width: var(--w-d);
+    }
+  }
+
+  @media (width >= 1440px) {
+    .crop {
+      height: var(--h-w);
+      aspect-ratio: var(--ar-w);
+    }
+
+    .crop :global(img),
+    .crop .case-video {
+      position: var(--pos-w);
+      translate: var(--tr-w);
+      width: var(--w-w);
+    }
+  }
+
+  .panel {
+    padding: var(--panel-pad, 32px);
+    border-radius: var(--panel-r, 16px);
+    background: var(--cs-surface-raised);
+  }
+
+  figcaption {
+    margin-top: 10px;
+    font-size: var(--cs-size-body);
+    line-height: 1.5;
+  }
+
+  /* One line, centred under the asset even when wider than it, as on Framer */
+  figcaption.center {
+    display: flex;
+    justify-content: center;
+    white-space: nowrap;
+  }
+  figcaption strong {
+    font-weight: 700;
+  }
+
+  figcaption.label {
+    margin-top: 8px;
+    color: var(--cs-ink-secondary);
+    font-family: var(--font-mono);
+    font-size: var(--cs-size-label);
+    font-weight: 500;
+    text-align: center;
+  }
+
+  /* Measured on Framer: a 418px box, centred */
+  @media (width >= 810px) {
+    .tablet-boxed {
+      height: var(--tablet-h);
+    }
+
+    .tablet-boxed :global(img),
+    .tablet-boxed .case-video {
+      position: absolute;
+      inset: 0;
+      height: 100%;
+      object-fit: var(--fit);
+    }
+
+    .half {
+      width: min(418px, 100%);
+      margin-inline: auto;
+    }
+  }
+</style>

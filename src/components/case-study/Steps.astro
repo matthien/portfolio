@@ -1,0 +1,60 @@
+---
+/*
+ * Numbered step cards, as on the Genius case study: a grid of grey panels
+ * (16px padding, 16px corners, 16px apart), as many across as fit at 200px
+ * or wider on phones, as Framer's grid does (one on most), and always four
+ * from 810px. Each has a small mono number, a bold title and a line of body.
+ */
+interface Props {
+  items: { title: string; body: string }[];
+}
+
+const { items } = Astro.props;
+---
+
+<div class="steps" role="list">
+  {
+    items.map((item, i) => (
+      <div class="step" role="listitem">
+        <span class="num">{String(i + 1).padStart(2, '0')}</span>
+        <span class="title">{item.title}</span>
+        <span class="body">{item.body}</span>
+      </div>
+    ))
+  }
+</div>
+
+<style>
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+  }
+
+  .step {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 16px;
+    border-radius: 16px;
+    background: var(--cs-surface-raised);
+  }
+
+  .num {
+    color: rgba(0, 0, 0, 0.5);
+    font-family: var(--font-mono);
+    font-size: var(--cs-size-label);
+    font-weight: 500;
+  }
+
+  .title {
+    font-size: var(--cs-size-lead);
+    font-weight: 600;
+  }
+
+  @media (width >= 810px) {
+    .steps {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+</style>

@@ -1,0 +1,74 @@
+﻿---
+/*
+ * An image beside a few short quotes, as on the Framer site: the image at a
+ * fixed size, then 32px and the quotes, centred on it. Each quote has a 2px
+ * black bar before it, 8px away, and the quotes sit 16px apart. On phones the
+ * quotes go under the image, which is centred, 32px apart.
+ */
+import Figure from './Figure.astro';
+
+interface Props {
+  src: string;
+  alt: string;
+  /** The image's size in px. */
+  width: number;
+  height: number;
+  quotes: string[];
+}
+
+const { src, alt, width, height, quotes } = Astro.props;
+---
+
+<div class="aside">
+  <div class="aside-media" style={`width: min(${width}px, 100%)`}>
+    <Figure src={src} alt={alt} height={height} sizes={`${width}px`} />
+  </div>
+  <div class="quotes">
+    {quotes.map((quote) => <p class="quote">{quote}</p>)}
+  </div>
+</div>
+
+<style>
+  .aside {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 32px;
+  }
+
+  .aside-media {
+    flex: none;
+  }
+
+  .quotes {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+  }
+
+  .quote {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .quote::before {
+    content: '';
+    flex: none;
+    width: 2px;
+    height: 24px;
+    background: #000000;
+  }
+
+  @media (width >= 810px) {
+    .aside {
+      flex-direction: row;
+    }
+
+    .quotes {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+  }
+</style>

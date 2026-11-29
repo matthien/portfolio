@@ -1,0 +1,61 @@
+---
+/*
+ * A feature row, as on the Framer case studies: a bold title with its
+ * description, and an image or video beside it. From 810px the text takes
+ * 45% of the row, then a 48px gap and the media; on phones they stack,
+ * also 48px apart.
+ * Text and media line up at the top. The description is the slot.
+ */
+import Figure from './Figure.astro';
+
+interface Props {
+  title: string;
+  src: string;
+  alt: string;
+  ratio?: number;
+  fit?: 'cover' | 'contain';
+  radius?: number;
+}
+
+const { title, ...media } = Astro.props;
+---
+
+<div class="feature">
+  <div class="feature-text">
+    <p><strong>{title}</strong></p>
+    <slot />
+  </div>
+  <div class="feature-media">
+    <Figure {...media} sizes="(width >= 1200px) 460px, (width >= 810px) 360px, calc(100vw - 32px)" />
+  </div>
+</div>
+
+<style>
+  .feature {
+    display: flex;
+    flex-direction: column;
+    gap: 48px;
+  }
+
+  .feature-text > :global(* + *) {
+    margin-top: 16px;
+  }
+
+  @media (width >= 810px) {
+    .feature {
+      flex-direction: row;
+      align-items: flex-start;
+      gap: 48px;
+    }
+
+    .feature-text {
+      flex: none;
+      width: 45%;
+    }
+
+    .feature-media {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+  }
+</style>

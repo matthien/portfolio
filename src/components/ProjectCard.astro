@@ -10,12 +10,18 @@ interface Props {
   cover?: ImageMetadata;
   /** URL of a muted MP4 that plays over the cover on hover. */
   hoverVideo?: string;
+  /** Opens in a new tab, for work written up on another site. */
+  external?: boolean;
 }
 
-const { href, title, tag, cover, hoverVideo } = Astro.props;
+const { href, title, tag, cover, hoverVideo, external = false } = Astro.props;
 ---
 
-<a class:list={['card', { 'has-video': hoverVideo }]} href={href}>
+<a
+  class:list={['card', { 'has-video': hoverVideo }]}
+  href={href}
+  {...external && { target: '_blank', rel: 'noopener' }}
+>
   <div class="media">
     {
       cover && (
@@ -43,7 +49,9 @@ const { href, title, tag, cover, hoverVideo } = Astro.props;
     }
   </div>
   <div class="caption">
-    <h2 class="t-title title">{title}</h2>
+    <h2 class="t-title title">
+      {title}{external && <span class="visually-hidden"> (opens in a new tab)</span>}
+    </h2>
     <Pill>{tag}</Pill>
   </div>
 </a>

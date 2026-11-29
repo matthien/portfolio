@@ -1,0 +1,104 @@
+---
+/*
+ * The sticky section list beside a case study, desktop only (1200px up).
+ * Measured on the Framer site: sticky 48px from the top, "Back" then the
+ * section links, mono 0.8rem/500. Every section up to the one being read is
+ * black, the rest grey, so it reads as progress through the page.
+ */
+interface Props {
+  sections: { id: string; label: string }[];
+}
+
+const { sections } = Astro.props;
+---
+
+<nav class="section-nav" aria-label="Sections">
+  <a class="back" href="/">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M10.25 6.75L4.75 12L10.25 17.25" stroke="currentColor" stroke-width="1.5"></path>
+      <path d="M5 12H19.25" stroke="currentColor" stroke-width="1.5"></path>
+    </svg>
+    Back
+  </a>
+  <ul class="sections" role="list">
+    {
+      sections.map((section) => (
+        <li>
+          <a class="section-link" href={`#${section.id}`} data-section={section.id}>
+            {section.label}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+
+<script>
+  /* Marks every section whose eyebrow has reached the top of the window. */
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('.section-link')];
+  const targets = links.map((link) => document.getElementById(link.dataset.section ?? ''));
+
+  let frame = 0;
+  const update = () => {
+    frame = 0;
+    let current = -1;
+    targets.forEach((target, i) => {
+      if (target && target.getBoundingClientRect().top <= 64) current = i;
+    });
+    links.forEach((link, i) => {
+      link.classList.toggle('read', i <= current);
+      if (i === current) link.setAttribute('aria-current', 'true');
+      else link.removeAttribute('aria-current');
+    });
+  };
+  const schedule = () => {
+    if (!frame) frame = requestAnimationFrame(update);
+  };
+
+  if (links.length) {
+    update();
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+  }
+</script>
+
+<style>
+  .section-nav {
+    position: sticky;
+    top: 48px;
+    display: flex;
+    flex-direction: column;
+    gap: 64px;
+    padding-top: 48px;
+    white-space: nowrap;
+    font-family: var(--font-mono);
+    font-size: var(--cs-size-label);
+    font-weight: 500;
+    line-height: 1.5;
+  }
+
+  .back {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--ink);
+    /* Capitals in CSS so screen readers still say "back", not B-A-C-K */
+    text-transform: uppercase;
+  }
+
+  .sections {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .section-link {
+    color: var(--cs-ink-secondary-solid);
+    transition: color var(--dur-hover) var(--ease);
+  }
+
+  .section-link.read,
+  .section-link:hover {
+    color: var(--ink);
+  }
+</style>

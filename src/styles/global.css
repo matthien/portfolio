@@ -240,12 +240,238 @@ html.menu-open {
   }
 }
 
-/* Simple page stack used by case studies */
-.page {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  max-width: var(--content-max);
+/*
+ * Case study body: rendered MDX, styled like the case studies on the Framer
+ * site. The body is a run of sections (Section.astro). Each is padded above
+ * and below, so sections sit two paddings apart, and its blocks sit a gap
+ * apart. Both default to Framer's usual values and can be set per section:
+ *
+ *   padding  32px on phones and tablets, 48px from 1200px
+ *   gap      48px
+ *
+ * The text that opens a section (eyebrow, heading, intro) keeps its own
+ * tighter spacing below.
+ */
+.cs-body {
+  font-size: var(--cs-size-body);
+  line-height: 1.5;
+}
+
+.cs-section {
+  padding-block: var(--pad-m, 32px);
+}
+
+.cs-section > * + * {
+  margin-top: var(--gap-m, 48px);
+}
+
+@media (width >= 810px) and (width < 1200px) {
+  .cs-section {
+    max-width: var(--max-t, none);
+  }
+}
+
+@media (width >= 810px) {
+  .cs-section {
+    padding-block: var(--pad-t, 32px);
+  }
+
+  .cs-section > * + * {
+    margin-top: var(--gap-t, 48px);
+  }
+}
+
+@media (width >= 1440px) {
+  .cs-section {
+    max-width: var(--max-w, none);
+  }
+}
+
+@media (width >= 1200px) {
+  .cs-section {
+    padding-block: var(--pad-d, 48px);
+  }
+
+  .cs-section > * + * {
+    margin-top: var(--gap-d, 48px);
+  }
+}
+
+/* The opening text: eyebrow, heading and intro paragraphs 16px apart */
+.cs-section > .eyebrow + *,
+.cs-section > .eyebrow + h2 + p {
+  margin-top: 16px;
+}
+
+/* Paragraph spacing; some pages set their own (paragraphGap) */
+.cs-section > p + p {
+  margin-top: var(--cs-p-gap, 16px);
+}
+
+/* A list continues the text above it */
+.cs-section > p + :is(ol, ul) {
+  margin-top: 16px;
+}
+
+/* On some pages (listGap) the text below continues it too */
+.cs-body.list-flow .cs-section > p + :is(ol, ul),
+.cs-body.list-flow .cs-section > :is(ol, ul) + p {
+  margin-top: var(--cs-list-gap);
+}
+
+/* A bold term on its own line, its description 20px below */
+.cs-section > .term + p {
+  margin-top: 20px;
+}
+
+/* Consecutive card rows read as one grid, 24px apart like the cards in a row */
+.cs-section > .cards + .cards {
+  margin-top: 24px;
+}
+
+/*
+ * A heading, its text and a block kept together, 16px apart, within the
+ * text width; a `loose` group stacks such groups 48px apart.
+ */
+.cs-body .cs-group {
+  max-width: var(--cs-text-max);
+}
+
+.cs-body .cs-group > * + * {
+  margin-top: 16px;
+}
+
+.cs-body .cs-group.loose > * + * {
+  margin-top: 48px;
+}
+
+.cs-section > .eyebrow + h2 + .cs-group {
+  margin-top: 16px;
+}
+
+/* A note set apart on a grey panel, in italics */
+.cs-body .cs-note {
+  padding: 32px;
+  border-radius: 16px;
+  background: var(--cs-surface-raised);
+  font-style: italic;
+}
+
+/*
+ * A group of headed descriptions ("definitions" in the converter): 48px
+ * apart at every width, each description 10px under its heading, and 16px
+ * of space under the group, as on Framer.
+ */
+.cs-body .definitions {
+  padding-bottom: 16px;
+}
+
+.cs-body .definitions > * + * {
+  margin-top: 48px;
+}
+
+:is(.cs-section, .cs-body .definitions) > h3 + p {
+  margin-top: 10px;
+}
+
+/* Framer sets these descriptions a little looser on phones */
+@media (width < 810px) {
+  .cs-body .definitions > p {
+    line-height: 1.6;
+  }
+}
+
+/* Feature rows (Feature.astro), 96px apart */
+.cs-body .features > * + * {
+  margin-top: 96px;
+}
+
+/* Bold terms and their descriptions, everything 16px apart */
+.cs-body .terms > * + * {
+  margin-top: 16px;
+}
+
+.cs-divider {
+  height: 1px;
+  margin: 0;
+  border: 0;
+  background: var(--cs-divider);
+}
+
+.cs-section > :is(.eyebrow, h2, h3, p, ul, ol) {
+  max-width: var(--cs-text-max);
+}
+
+.cs-body .eyebrow {
+  scroll-margin-top: 48px;
+  color: var(--cs-ink-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--cs-size-label);
+  font-weight: 500;
+  text-transform: uppercase;
+}
+
+.cs-body h2 {
+  font-size: var(--cs-size-heading);
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.cs-body h3 {
+  font-size: var(--cs-size-lead);
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.cs-body strong {
+  font-weight: 700;
+}
+
+.cs-body a:not(.next) {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.cs-body ol {
+  padding-left: 22px;
+  list-style: decimal;
+}
+
+.cs-body ul:not([role="list"]) {
+  padding-left: 21px;
+  list-style: disc;
+}
+
+/* Numbered items 16px apart, each bold term 20px above its description; bullets touch */
+.cs-body ol > li + li {
+  margin-top: 16px;
+}
+
+.cs-body li > p + p {
+  margin-top: 20px;
+}
+
+.cs-body ul > li + li {
+  margin-top: 0;
+}
+
+/* Plain white monospace on black, as on Framer: no syntax colours */
+.cs-body pre {
+  margin-bottom: 0;
+  overflow-x: auto;
+  padding: 16px;
+  border-radius: 8px;
+  background: #000000;
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: var(--cs-size-body);
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+/* <code> would otherwise fall back to the browser's own monospace font */
+.cs-body pre code {
+  font: inherit;
 }
 
 /*

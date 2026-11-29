@@ -1,0 +1,16 @@
+---
+/*
+ * The small label that opens each case study section, above its heading.
+ * Give it `nav` to list the section in the section nav; the label there can
+ * differ from the eyebrow (e.g. eyebrow "Testing", nav "User Testing").
+ */
+import { slugify } from '../../lib/slug';
+
+interface Props {
+  nav?: string;
+}
+
+const { nav } = Astro.props;
+---
+
+<p class="eyebrow" id={nav ? slugify(nav) : undefined}><slot /></p>

@@ -1,0 +1,38 @@
+---
+/*
+ * Images side by side in equal columns. They stay side by side on mobile,
+ * unless `stack` is set: then below 810px each image sits above the next
+ * with its caption under it, up to 480px wide and centred.
+ */
+import Figure from './Figure.astro';
+
+interface Props {
+  items: { src: string; alt: string; caption?: string; ratio?: number; fit?: 'cover' | 'contain' }[];
+  stack?: boolean;
+}
+
+const { items, stack = false } = Astro.props;
+const phone = stack ? 'min(480px, calc(100vw - 32px))' : `calc((100vw - 32px) / ${items.length})`;
+const sizes = `(width >= 810px) ${Math.round(920 / items.length)}px, ${phone}`;
+---
+
+<div class:list={['figure-row', { stack }]} style={`--cols: ${items.length}`}>
+  {items.map((item) => <Figure {...item} sizes={sizes} centerCaption />)}
+</div>
+
+<style>
+  .figure-row {
+    display: grid;
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    gap: 10px;
+    align-items: start;
+  }
+
+  @media (width < 810px) {
+    .figure-row.stack {
+      grid-template-columns: minmax(0, 480px);
+      justify-content: center;
+      row-gap: 32px;
+    }
+  }
+</style>

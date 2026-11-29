@@ -1,0 +1,118 @@
+---
+/*
+ * The "Next project" card that ends a case study, measured on the Framer
+ * site: the cover contained in a light grey panel (64px / 32px padding, 8px
+ * corners), then the title, and a row with the client and tag chips, each
+ * 16px apart.
+ */
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+
+interface Props {
+  href: string;
+  title: string;
+  tags: string[];
+  client?: string;
+  cover?: ImageMetadata;
+  /** The page's section gap, [phone, tablet, desktop]. */
+  gap?: [number, number, number];
+  /** Width cap in px from 1440px wide. */
+  max?: number;
+}
+
+const { href, title, tags, client, cover, gap, max } = Astro.props;
+const vars =
+  [gap && `--gap-m: ${gap[0]}px; --gap-t: ${gap[1]}px; --gap-d: ${gap[2]}px`, max && `--next-max: ${max}px`]
+    .filter(Boolean)
+    .join('; ') || undefined;
+---
+
+<section class="cs-section next-section" style={vars}>
+<hr class="cs-divider" />
+<p class="eyebrow">Next project</p>
+<a class="next" href={href}>
+  <div class="panel">
+    {
+      cover && (
+        <Image
+          class="cover"
+          src={cover}
+          alt=""
+          widths={[720, 1080, 1440]}
+          sizes="(width >= 1200px) 860px, (width >= 810px) 656px, calc(100vw - 96px)"
+        />
+      )
+    }
+  </div>
+  <span class="title">{title}</span>
+  <span class="details">
+    {client && <span class="client">{client}</span>}
+    <span class="chips">{tags.map((tag) => <span class="chip">{tag}</span>)}</span>
+  </span>
+</a>
+</section>
+
+<style>
+  @media (width >= 1440px) {
+    .next-section {
+      max-width: var(--next-max, none);
+    }
+  }
+
+  .next {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    color: var(--ink);
+  }
+
+  .panel {
+    padding: 64px 32px;
+    border-radius: 8px;
+    background: rgba(245, 245, 245, 0.75);
+    transition: background-color var(--dur-hover) var(--ease);
+  }
+
+  @media (hover: hover) {
+    .next:hover .panel {
+      background: var(--line);
+    }
+  }
+
+  .cover {
+    display: block;
+    width: 100%;
+    /* Framer keeps the cover 321px tall at every width */
+    height: 321px;
+    object-fit: contain;
+  }
+
+  /* One line, as on Framer, even where it runs past a phone's edge */
+  .details {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    white-space: nowrap;
+  }
+
+  /* Chips 8px apart, 16px after the client */
+  .chips {
+    display: flex;
+    gap: 8px;
+  }
+
+  .client {
+    color: var(--cs-ink-tertiary);
+  }
+
+  .chip {
+    padding: 4px 8px;
+    border-radius: 8px;
+    background: var(--cs-surface-subtle);
+    color: var(--cs-ink-tertiary);
+    font-family: var(--font-mono);
+    font-size: 0.81rem;
+    line-height: 1.5;
+    text-transform: uppercase;
+  }
+</style>

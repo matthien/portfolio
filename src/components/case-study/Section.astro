@@ -1,0 +1,33 @@
+---
+/*
+ * One section of a case study, as Framer builds them: padding above and
+ * below (sections sit two paddings apart), and a gap between its blocks.
+ * Both can differ per section and per breakpoint, so each takes
+ * [phone, tablet (810px+), desktop (1200px+)] in px. The defaults are
+ * padding [32, 32, 48] and gap [48, 48, 48]. `tabletMax` caps the
+ * section's width in px on tablets (810-1199px), as Framer does to some;
+ * `wideMax` caps it from 1440px. `textMax` caps its eyebrow, heading and
+ * paragraphs in px, where the usual 800 doesn't apply.
+ *
+ * The text that opens a section (eyebrow, heading, intro) keeps its own
+ * tighter spacing; see .cs-section in global.css.
+ */
+interface Props {
+  pad?: [number, number, number];
+  gap?: [number, number, number];
+  tabletMax?: number;
+  wideMax?: number;
+  textMax?: number;
+}
+
+const { pad, gap, tabletMax, wideMax, textMax } = Astro.props;
+const vars = [
+  ...(pad ? [`--pad-m: ${pad[0]}px`, `--pad-t: ${pad[1]}px`, `--pad-d: ${pad[2]}px`] : []),
+  ...(gap ? [`--gap-m: ${gap[0]}px`, `--gap-t: ${gap[1]}px`, `--gap-d: ${gap[2]}px`] : []),
+  ...(tabletMax ? [`--max-t: ${tabletMax}px`] : []),
+  ...(wideMax ? [`--max-w: ${wideMax}px`] : []),
+  ...(textMax ? [`--cs-text-max: ${textMax}px`] : []),
+].join('; ');
+---
+
+<section class="cs-section" style={vars || undefined}><slot /></section>

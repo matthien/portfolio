@@ -4,13 +4,15 @@ import ContactLinks from './ContactLinks.astro';import NavLinks from './NavLinks
 
 interface Props {
   pathname: string;
+  /** Show the menu at every width, not just below 900px (case studies, which have no sidebar). */
+  always?: boolean;
 }
 
-const { pathname } = Astro.props;
+const { pathname, always = false } = Astro.props;
 ---
 
 <button
-  class="menu-button"
+  class:list={['menu-button', { always }]}
   type="button"
   aria-expanded="false"
   aria-controls="mobile-menu"
@@ -23,7 +25,7 @@ const { pathname } = Astro.props;
   </span>
 </button>
 
-<div id="mobile-menu" class="menu" data-menu inert>
+<div id="mobile-menu" class:list={['menu', { always }]} data-menu data-always={always ? '' : undefined} inert>
   <p class="t-mobile-header">
     <a class="home-link" href="/" data-menu-link>{site.name}</a>
   </p>
@@ -127,9 +129,18 @@ const { pathname } = Astro.props;
   }
 
   @media (width >= 900px) {
-    .menu-button,
-    .menu {
+    .menu-button:not(.always),
+    .menu:not(.always) {
       display: none;
+    }
+
+    /* Case studies: line up with the 40px page gutter from 810px */
+    .menu-button.always {
+      right: calc(40px - (var(--tap) - var(--bar-w)) / 2);
+    }
+
+    .menu.always {
+      padding-inline: 40px;
     }
   }
 
@@ -172,9 +183,11 @@ const { pathname } = Astro.props;
     });
 
     // Close if the viewport grows to desktop, or the page is restored from the back/forward cache.
-    matchMedia('(width >= 900px)').addEventListener('change', (event) => {
-      if (event.matches) setOpen(false);
-    });
+    if (!('always' in menu.dataset)) {
+      matchMedia('(width >= 900px)').addEventListener('change', (event) => {
+        if (event.matches) setOpen(false);
+      });
+    }
     window.addEventListener('pageshow', () => setOpen(false));
   }
 </script>

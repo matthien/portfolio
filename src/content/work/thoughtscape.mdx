@@ -1,0 +1,133 @@
+---
+title: "Thoughtscape"
+pageTitle: "Matthew Thien — Thoughtscape"
+heading: "Matt's Thoughtscape"
+tag: "Product design"
+cover: "../../assets/home/images/thoughtscape.png"
+hoverVideo: "home/videos/thoughtscape.mp4"
+order: 4
+readTime: "5m read"
+wordCount: "712 words"
+heroAlt: "Thoughtscape canvas — full-bleed banner"
+heroVideo: "work/thoughtscape/thoughtscape-canvas.mp4"
+heroRatio: 1.668
+heroCta: {"label":"View Matt's Thoughtscape","href":"https://thoughtscape-ecbw.vercel.app/"}
+role: "Product Designer"
+tools: "Figma, Claude Code"
+timeline: "3 weeks"
+next: "rocket-pro-notifications"
+nextMax: 840
+paragraphGap: 20
+---
+
+<Section tabletMax={720}>
+
+<Eyebrow nav="Context">Context</Eyebrow>
+
+## Building a website that showcases my opinions about different forms of media
+
+As I'm a very opinionated person, I like to rate/review new experiences. This applies to many different things in life; food, books, movies, etc. Two of the most popular apps on the app store are made for reviewing books and movies: **Goodreads for books and Letterboxd for movies.** They have a combined user base of more than 150 million people.
+
+I use these opinions as a way of telling people who I am and what I like. When a new person wants to know what I'm like, I think it'd be interesting to show them my media diet than describe myself. My taste is part of my identity.
+
+<Figure src="work/thoughtscape/02-context-goodreads-and-letterboxd-app-screens-side-by-sid.png" alt={"Goodreads and Letterboxd app screens side by side"} height={494} radius={4} />
+
+</Section>
+
+<Section tabletMax={720}>
+
+<Eyebrow nav="Problem">Problem</Eyebrow>
+
+## Reviews of books/movies are split in to two different apps
+
+The problem with the current landscape is that Goodreads and Letterboxd are two different apps. There is no single place that can represent my full taste across mediums. If I wanted to show a person everything, it'd be cumbersome to navigate through two different apps.
+
+<Figure src="work/thoughtscape/03-problem-two-separate-apps-two-separate-review-histories.png" alt={"Two separate apps, two separate review histories"} ratio={4.729} />
+
+</Section>
+
+<Section tabletMax={720}>
+
+<Eyebrow nav="Solution">Solution</Eyebrow>
+
+## Thoughtscape: an entryway into my media opinions
+
+Thoughtscape is a single canvas holding every book I've read and every film I've seen. Putting both mediums in one space means my taste reads as one picture instead of two disconnected lists. Sharing it takes a link, and whoever opens it gets the full view without installing anything or following me anywhere.
+
+<Figure src="work/thoughtscape/thoughtscape-canvas.mp4" alt={"The Thoughtscape canvas"} ratio={1.668} radius={4} />
+
+</Section>
+
+<Section tabletMax={720}>
+
+<Eyebrow nav="Design Decision">Design decisions</Eyebrow>
+
+## What features does Thoughtscape have?
+
+<div class="features">
+
+<Feature title={"Canvas Layout"} src="work/thoughtscape/05-design-decisions-canvas-layout-browsing-view.mp4" alt={"Canvas layout — browsing view"} ratio={1.659} radius={4}>
+
+Most review sites present content as a list or feed, forcing you through it in a fixed order. I think about films and books visually, through their posters and covers, so I designed the canvas around that. Instead of text descriptions leading you to content, the covers and posters become the interface. You land on the page, see everything at once, and click whatever catches your eye.
+
+</Feature>
+
+<Feature title={"Admin Mode"} src="work/thoughtscape/06-design-decisions-admin-mode-dragging-entries.mp4" alt={"Admin mode — dragging entries"} ratio={1.659} radius={4}>
+
+The canvas also gave me something a list never could provide: editorial control. I built an admin mode that lets me drag and rearrange entries however I want. If I just watched something I want people to see first, I move it to the center. If a book changed how I think about something, I can surface it. The spatial layout becomes a curation tool, not just a display format.
+
+</Feature>
+
+<Feature title={"Reviews"} src="work/thoughtscape/07-design-decisions-review-detail.mp4" alt={"Review detail"} ratio={1.659} radius={4}>
+
+When I think about what a review actually is at its core, it comes down to four things: what it is, who made it, how I felt about it, and what I thought. Date watched and genre are supplementary — interesting in some contexts but not essential to understanding a review. Including them would add cognitive load without adding meaning. So I cut them.
+
+</Feature>
+
+<Feature title={"Books & Movies"} src="work/thoughtscape/08-design-decisions-book-cover-page-curl-vs-movie-poster.png" alt={"Book cover page-curl vs movie poster"} ratio={1.378}>
+
+One of the most important decisions I had to get right is differentiating books and movies. If you lay a book cover flat and a movie poster flat, they would look like the same object so I needed to make them distinguishable. I chose to give book covers a page-curl on the bottom right because that is reminiscent of when you'd turn the page of a book. While a slight addition, its impact is enormous
+
+</Feature>
+
+</div>
+
+</Section>
+
+<Section tabletMax={720}>
+
+<Eyebrow nav="Validation">Validation</Eyebrow>
+
+## People want to make a thoughtscape of their own
+
+After several iterations, I showed the website to a friend and they asked how they could make one for themselves. This confirms that the problem wasn't unique to me and that this is something that people are interested in making.
+
+This led to an opening for an important question: should this be made public for anyone to make?
+
+<Cta href="https://thoughtscape-ecbw.vercel.app/" label={"View Matt's Thoughtscape"} />
+
+</Section>
+
+<Section gap={[16,16,16]} tabletMax={720}>
+
+<Eyebrow nav="Next Steps">Next steps</Eyebrow>
+
+## What are the next steps for Thoughtscape?
+
+<div class="terms">
+
+<p class="term">**Add filter system**</p>
+
+The most immediate next step is a filter and sort system. I want to enable users to filter by rating, media type, newest, etc. The canvas works well for browsing but there's no way to find something specific right now.
+
+<p class="term">**Understanding how to incorporate music**</p>
+
+Adding albums or songs as a third media type would complete the picture of my media diet, but the data problem is different.
+
+<p class="term">**Gauging people's opinions on making this public**</p>
+
+The biggest open question is whether this should be a product. A friend who saw Thoughtscape asked how they could make one for themselves. That moment made me wonder whether the experience I built for myself is something others would want.
+
+</div>
+
+</Section>

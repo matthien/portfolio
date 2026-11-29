@@ -1,0 +1,47 @@
+---
+/*
+ * A full-width pill link, as on the Framer case studies: 56px tall, 16px
+ * centred text, a 1px black line drawn inside the edge so it takes no space.
+ * `above` sets the space above it in px, where Framer groups it with the
+ * block before it instead of using the section's gap.
+ */
+interface Props {
+  href: string;
+  label: string;
+  above?: number;
+}
+
+const { href, label, above } = Astro.props;
+const external = /^https?:/.test(href);
+---
+
+<a
+  class="cta"
+  href={href}
+  style={above !== undefined ? `margin-top: ${above}px` : undefined}
+  {...external && { target: '_blank', rel: 'noopener' }}>{label}</a
+>
+
+<style>
+  .cta {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 56px;
+    padding: 16px 32px;
+    border-radius: 9999px;
+    box-shadow: inset 0 0 0 1px #000000;
+    color: var(--ink);
+    font-size: var(--cs-size-body);
+    line-height: 1.5;
+    text-decoration: none;
+    transition: background-color var(--dur-hover) var(--ease);
+  }
+
+  @media (hover: hover) {
+    .cta:hover {
+      background: var(--cs-surface-subtle);
+    }
+  }
+</style>

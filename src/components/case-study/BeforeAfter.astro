@@ -1,0 +1,161 @@
+---
+/*
+ * A before / after slider, as on the Genius case study: the two images
+ * stacked in a 683px-tall box (24px corners) on a grey panel (32px padding,
+ * 32px corners), "Before" and "After" labels above. The "before" image
+ * shows left of a 1px line with a small handle; drag anywhere on the box,
+ * or use the arrow keys, to move it.
+ */
+import { Image } from 'astro:assets';
+import { imageAsset } from '../../lib/assets';
+
+interface Props {
+  before: { src: string; alt: string };
+  after: { src: string; alt: string };
+}
+
+const { before, after } = Astro.props;
+const sizes = '(width >= 810px) 736px, calc(100vw - 96px)';
+---
+
+<div class="before-after">
+  <div class="labels" aria-hidden="true">
+    <span>Before</span>
+    <span class="right">After</span>
+  </div>
+  <div class="stage" style="--pos: 50%">
+    <div class="layer under">
+      <Image src={imageAsset(after.src)} alt={after.alt} widths={[736, 1296]} sizes={sizes} />
+    </div>
+    <div class="layer over">
+      <Image src={imageAsset(before.src)} alt={before.alt} widths={[736, 1296]} sizes={sizes} />
+    </div>
+    <div class="line" aria-hidden="true"></div>
+    <div class="handle" aria-hidden="true"><i></i><i></i><i></i></div>
+    <input
+      type="range"
+      min="0"
+      max="100"
+      step="0.1"
+      value="50"
+      aria-label="How much of the before version to show"
+    />
+  </div>
+</div>
+
+<script>
+  for (const stage of document.querySelectorAll<HTMLElement>('.before-after .stage')) {
+    const input = stage.querySelector('input')!;
+    input.addEventListener('input', () => stage.style.setProperty('--pos', `${input.value}%`));
+  }
+</script>
+
+<style>
+  .before-after {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 32px;
+    border-radius: 32px;
+    background: var(--cs-surface-raised);
+  }
+
+  .labels {
+    display: flex;
+    gap: 10px;
+    color: rgba(0, 0, 0, 0.5);
+    font-family: var(--font-mono);
+    font-size: var(--cs-size-label);
+    font-weight: 500;
+    text-transform: uppercase;
+  }
+
+  .labels span {
+    flex: 1 1 0;
+  }
+
+  .labels .right {
+    text-align: end;
+  }
+
+  .stage {
+    position: relative;
+    height: 683px;
+    border-radius: 24px;
+    overflow: hidden;
+  }
+
+  .layer {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+
+  .under {
+    background: #e5e5e5;
+  }
+
+  .over {
+    background: #d4d4d4;
+    clip-path: inset(0 calc(100% - var(--pos)) 0 0);
+  }
+
+  .layer :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .line {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--pos);
+    width: 1px;
+    background: #000000;
+    translate: -0.5px 0;
+  }
+
+  .handle {
+    position: absolute;
+    top: 50%;
+    left: var(--pos);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    width: 20px;
+    height: 36px;
+    border: 1px solid rgba(0, 0, 0, 0.2);
+    border-radius: 8px;
+    background: #ffffff;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+    translate: -10px -18px;
+  }
+
+  .handle i {
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: #000000;
+  }
+
+  /* The whole box is the slider's track; it stays invisible */
+  input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: ew-resize;
+    touch-action: pan-y;
+  }
+
+  .stage:has(input:focus-visible) .handle {
+    outline: 2px solid #000000;
+    outline-offset: 2px;
+  }
+</style>

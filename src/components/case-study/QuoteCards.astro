@@ -1,0 +1,64 @@
+---
+/*
+ * Short quotes from research participants, each on a grey panel (32px
+ * padding, 16px corners) with who said it in small mono under it. 16px
+ * apart; in a row from 810px, stacked below.
+ */
+interface Props {
+  items: { quote: string; by: string }[];
+}
+
+const { items } = Astro.props;
+---
+
+<div class="quotes">
+  {
+    items.map((item) => (
+      <figure class="quote">
+        <blockquote>{item.quote}</blockquote>
+        <figcaption>{item.by}</figcaption>
+      </figure>
+    ))
+  }
+</div>
+
+<style>
+  .quotes {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .quote {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0;
+    padding: 32px;
+    border-radius: 16px;
+    background: var(--cs-surface-raised);
+  }
+
+  blockquote {
+    margin: 0;
+  }
+
+  figcaption {
+    color: rgba(0, 0, 0, 0.5);
+    font-family: var(--font-mono);
+    font-size: var(--cs-size-label);
+    font-weight: 500;
+  }
+
+  @media (width >= 810px) {
+    .quotes {
+      flex-direction: row;
+      align-items: flex-start;
+    }
+
+    .quote {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+  }
+</style>
