@@ -6,9 +6,9 @@ import Bio from '../components/Bio.astro';import MobileMenu from '../components/
 import Sidebar from '../components/Sidebar.astro';
 
 interface Props {
-  /** Page title; the site name is appended. Omit on the home page. */
+  /** Page title, shown as "Matthew Thien — <title>". Omit on the home page. */
   title?: string;
-  /** The whole browser tab title, used as is in place of `title | site name`. */
+  /** The whole browser tab title, used as is in place of the format above. */
   fullTitle?: string;
   description?: string;
   /** Show the bio under the name on mobile (the Work page). */
@@ -34,7 +34,7 @@ const {
   bare = false,
 } = Astro.props;
 
-const pageTitle = fullTitle ?? (title ? `${title} | ${site.name}` : site.name);
+const pageTitle = fullTitle ?? `${site.name} — ${title ?? 'Portfolio'}`;
 const pathname = Astro.url.pathname;
 const canonical = new URL(pathname, Astro.site ?? site.url).href;
 ---

@@ -19,7 +19,7 @@ const work = defineCollection({
       coverAlt: z.string().optional(),
       /** The case study page's own headline. Defaults to `title`, which the homepage card uses. */
       heading: z.string().optional(),
-      /** Browser tab title, used as is (matches the live Framer site). Defaults to `title | Matt Thien`. */
+      /** Browser tab title, used as is (matches the live Framer site). Defaults to `Matthew Thien — title`. */
       pageTitle: z.string().optional(),
       /** Shown above the headline, e.g. "8m read" and "882 words". Worked out from the text if left out. */
       readTime: z.string().optional(),

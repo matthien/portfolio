@@ -1,5 +1,5 @@
 export const site = {
-  name: 'Matt Thien',
+  name: 'Matthew Thien',
   url: 'https://matthewthien.com',
   footer: 'Matthew Thien © 2026',
   /**
@@ -8,7 +8,7 @@ export const site = {
    */
   thoughtscapeUrl: 'https://thoughtscape-ecbw.vercel.app/embed',
   description:
-    'Matt Thien is a product designer who designs and builds products that make complicated things easier to understand.',
+    'Matthew Thien is a product designer who designs and builds products that make complicated things easier to understand.',
   bio: [
     'is a product designer who designs and builds products that make complicated things easier to understand.',
     'Currently, working on Thoughtscape and solving problems at GMC Technologies. Previously, worked on products across Rocket Mortgage, Rocket Pro, and Hooked on Phonics.',
