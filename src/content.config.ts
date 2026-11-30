@@ -2,10 +2,29 @@ import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
+/**
+ * The Keystatic editor writes blank fields as "", null, [] or an object of
+ * blanks. Treat those as left out, so the schema below sees the same data
+ * as hand-written frontmatter.
+ */
+function dropBlanks(value: unknown): unknown {
+  if (value === '' || value === null) return undefined;
+  if (Array.isArray(value)) return value.length ? value : undefined;
+  if (typeof value === 'object' && !(value instanceof Date)) {
+    const out = Object.fromEntries(
+      Object.entries(value as Record<string, unknown>)
+        .map(([k, v]) => [k, dropBlanks(v)])
+        .filter(([, v]) => v !== undefined),
+    );
+    return Object.keys(out).length ? out : undefined;
+  }
+  return value;
+}
+
 const work = defineCollection({
   loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/work' }),
   schema: ({ image }) =>
-    z.object({
+    z.preprocess((data) => dropBlanks(data) ?? {}, z.object({
       title: z.string(),
       tag: z.string(),
       /** Optional path to an image in src/assets, relative to the markdown file. */
@@ -91,7 +110,7 @@ const work = defineCollection({
       metaGap: z.number().int().optional(),
       timeline: z.string().optional(),
       team: z.string().optional(),
-    }),
+    })),
 });
 
 export const collections = { work };

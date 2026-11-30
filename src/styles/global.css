@@ -427,7 +427,8 @@ html.menu-open {
   font-weight: 700;
 }
 
-.cs-body a:not(.next) {
+/* Text links only: the Next project card and pill buttons (.cta) stay plain */
+.cs-body a:not(.next, .cta) {
   text-decoration: underline;
   text-underline-offset: 2px;
 }

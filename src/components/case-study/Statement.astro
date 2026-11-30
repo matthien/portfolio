@@ -5,14 +5,16 @@
  */
 interface Props {
   label: string;
+  /** The statement. The editor writes it here; hand-written MDX can use the slot. */
+  text?: string;
 }
 
-const { label } = Astro.props;
+const { label, text } = Astro.props;
 ---
 
 <div class="statement">
   <p class="label">{label}</p>
-  <p class="text"><slot /></p>
+  <p class="text">{text ? text : <slot />}</p>
 </div>
 
 <style>

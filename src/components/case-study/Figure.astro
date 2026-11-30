@@ -38,6 +38,9 @@ interface Props {
   /** Fixed box height in px from 810px wide; the asset's own proportions below. */
   tabletHeight?: number;
   panel?: boolean | { padding: number; radius: number };
+  /** Panel padding and corner radius in px, the editor-friendly form of `panel={{ padding, radius }}`. */
+  panelPadding?: number;
+  panelRadius?: number;
   /** Corner radius of the asset itself, in px. */
   radius?: number;
   /** Centre the caption under the asset (FigureRow does). */
@@ -48,7 +51,8 @@ interface Props {
   size?: 'full' | 'half';
   /** Image sizes hint. FigureRow passes a smaller one. */
   sizes?: string;
-  crop?: Crop;
+  /** A Crop, or the same as a JSON string (how the Keystatic editor stores it). */
+  crop?: Crop | string;
   /** Width cap in px; the figure is centred in the column. */
   max?: number;
 }
@@ -75,9 +79,13 @@ const {
   labelCaption = false,
   size = 'full',
   sizes = '(width >= 1200px) 920px, (width >= 810px) 720px, calc(100vw - 32px)',
-  crop,
+  crop: cropProp,
   max,
+  panelPadding,
+  panelRadius,
 } = Astro.props;
+const crop: Crop | undefined =
+  typeof cropProp === 'string' ? (cropProp.trim() ? JSON.parse(cropProp) : undefined) : cropProp;
 const isVideo = src.endsWith('.mp4');
 const radiusStyle = radius ? `border-radius: ${radius}px` : '';
 
@@ -114,6 +122,8 @@ const boxStyle = [shapeStyle, radiusStyle].filter(Boolean).join('; ') || undefin
 const panelStyle =
   [
     typeof panel === 'object' && `--panel-pad: ${panel.padding}px; --panel-r: ${panel.radius}px`,
+    panelPadding != null && `--panel-pad: ${panelPadding}px`,
+    panelRadius != null && `--panel-r: ${panelRadius}px`,
     max && `max-width: ${max}px; margin-inline: auto`,
   ]
     .filter(Boolean)

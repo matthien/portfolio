@@ -4,7 +4,10 @@ import ContactLinks from './ContactLinks.astro';import NavLinks from './NavLinks
 
 interface Props {
   pathname: string;
-  /** Show the menu at every width, not just below 900px (case studies, which have no sidebar). */
+  /**
+   * Case studies, which have no sidebar: keep the menu up to 1200px, where
+   * their section nav (with its Back link) takes over, instead of 900px.
+   */
   always?: boolean;
 }
 
@@ -144,6 +147,14 @@ const { pathname, always = false } = Astro.props;
     }
   }
 
+  /* Case studies: the section nav takes over on desktop */
+  @media (width >= 1200px) {
+    .menu-button.always,
+    .menu.always {
+      display: none;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .bar,
     .menu,
@@ -183,11 +194,10 @@ const { pathname, always = false } = Astro.props;
     });
 
     // Close if the viewport grows to desktop, or the page is restored from the back/forward cache.
-    if (!('always' in menu.dataset)) {
-      matchMedia('(width >= 900px)').addEventListener('change', (event) => {
-        if (event.matches) setOpen(false);
-      });
-    }
+    const desktop = 'always' in menu.dataset ? '(width >= 1200px)' : '(width >= 900px)';
+    matchMedia(desktop).addEventListener('change', (event) => {
+      if (event.matches) setOpen(false);
+    });
     window.addEventListener('pageshow', () => setOpen(false));
   }
 </script>

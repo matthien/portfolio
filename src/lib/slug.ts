@@ -13,7 +13,9 @@ export function slugify(text: string): string {
  * anchors come from the same place.
  */
 export function navSections(body: string): { id: string; label: string }[] {
-  return [...body.matchAll(/<Eyebrow\s+nav="([^"]+)"/g)].map(([, label]) => ({
+  // Any attribute order, and nav="..." or nav={"..."} (the Keystatic editor may write either)
+  const tags = body.matchAll(/<Eyebrow\b[^>]*?\snav=(?:"([^"]+)"|\{"([^"]+)"\})/g);
+  return [...tags].map(([, plain, expr]) => plain ?? expr).map((label) => ({
     id: slugify(label),
     label,
   }));

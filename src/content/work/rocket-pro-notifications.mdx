@@ -1,239 +1,166 @@
 ---
-title: "Rocket Mortgage Notification System"
-pageTitle: "Matthew Thien — Rocket Pro Notifications"
-heading: "Designing a notification system for mortgage brokers"
-tag: "Product design"
-client: "Rocket Mortgage"
-cover: "../../assets/home/images/rocketpronotifications.png"
-hoverVideo: "home/videos/rocketpronotifications.mp4"
+title: Rocket Mortgage Notification System
+heading: Designing a notification system for mortgage brokers
+pageTitle: Matthew Thien — Rocket Pro Notifications
+tag: Product design
 order: 1
-readTime: "8m read"
-wordCount: "882 words"
-heroImage: "../../assets/work/rocket-pro-notifications/cover-rocket-pro-notifications.png"
-heroAlt: "Notification system hero — the panel in the Rocket Pro portal"
-heroBand: "rgba(222, 51, 65, 0.75)"
+cover: ../../assets/home/images/rocketpronotifications.png
+hoverVideo: home/videos/rocketpronotifications.mp4
+readTime: 8m read
+wordCount: 882 words
+role: Product Designer
+tools: Figma, Figjam
+timeline: 3 weeks
+team: Rocket Pro
+heroImage: ../../assets/work/rocket-pro-notifications/cover.png
+heroAlt: Notification system hero — the panel in the Rocket Pro portal
+heroBand: rgba(222, 51, 65, 0.75)
 heroBandHeight: 800
-role: "Product Designer"
-tools: "Figma, Figjam"
-timeline: "3 weeks"
-team: "Rocket Pro"
-cardTitle: "Designing a Notification System for Mortgage Brokers"
-tags: ["Web","Product design"]
+heroBandFrom: ''
+heroHeights: []
+heroCta: {}
+flushTop: false
+column: ''
+sectionGap: []
+client: Rocket Mortgage
+cardTitle: Designing a Notification System for Mortgage Brokers
+tags:
+  - Web
+  - Product design
 ---
+<Section pad={[]} gap={[]} tabletMax={720}>
+  <Eyebrow text="Project overview" />
 
-<Section tabletMax={720}>
+  ## I designed Rocket Pro's first notification system for their mortgage broker web portal.
 
-<Eyebrow>Project overview</Eyebrow>
+  As a product design intern for the Rocket Pro team, I worked with product designers, content designers, researchers, and product managers to design Rocket Pro's first notification system. **This notification system would be shipped and built with my explorations as the foundation.** It is accessible to 25,000+ mortgage brokers across America.
 
-## I designed Rocket Pro's first notification system for their mortgage broker web portal.
-
-As a product design intern for the Rocket Pro team, I worked with product designers, content designers, researchers, and product managers to design Rocket Pro's first notification system. **This notification system would be shipped and built with my explorations as the foundation.** It is accessible to 25,000+ mortgage brokers across America.
-
-<Figure src="work/rocket-pro-notifications/notification-panel-walkthrough.mp4" alt={"Notification panel walkthrough"} ratio={1.526} panel />
-
+  <Figure src="work/rocket-pro-notifications/notification-panel-walkthrough.mp4" alt="Notification panel walkthrough" labelCaption={false} ratio={1.526} fit="" size="full" panel />
 </Section>
 
-<Section tabletMax={720}>
+<Section pad={[]} gap={[]} tabletMax={720}>
+  <Eyebrow text="Context" nav="Context" />
 
-<Eyebrow nav="Context">Context</Eyebrow>
+  ## What is Rocket Pro?
 
-## What is Rocket Pro?
+  Rocket Pro is a division of Rocket Mortgage that provides technology, loan products, and operational support to mortgage brokers, independent loan officers, community banks, and credit unions. They provide a web portal that allows mortgage brokers to access all of their client's information and their loan status.
 
-Rocket Pro is a division of Rocket Mortgage that provides technology, loan products, and operational support to mortgage brokers, independent loan officers, community banks, and credit unions. They provide a web portal that allows mortgage brokers to access all of their client's information and their loan status.
-
-<Figure src="work/rocket-pro-notifications/03-context-rocket-pro-portal.png" alt={"Rocket Pro portal"} ratio={1.5625} size="half" />
-
+  <Figure src="work/rocket-pro-notifications/03-context-rocket-pro-portal.png" alt="Rocket Pro portal" labelCaption={false} ratio={1.5625} fit="" size="half" panel={false} />
 </Section>
 
-<Section tabletMax={720}>
+<Section pad={[]} gap={[]} tabletMax={720}>
+  <Eyebrow text="Problem" nav="Problem" />
 
-<Eyebrow nav="Problem">Problem</Eyebrow>
+  ## Mortgage brokers are missing critical notifications because they can only rely on email for notifications.
 
-## Mortgage brokers are missing critical notifications because they can only rely on email for notifications.
+  Currently, mortgage brokers are only able to receive critical notifications, or any notifications, through email. My content design partner and I uncovered that there are **58 different emails** that can be sent out for **a single client.** This combined with the fact that mortgage brokers can have dozens of clients outlines a real problem with clutter.
 
-Currently, mortgage brokers are only able to receive critical notifications, or any notifications, through email. My content design partner and I uncovered that there are **58 different emails** that can be sent out for **a single client.** This combined with the fact that mortgage brokers can have dozens of clients outlines a real problem with clutter.
-
-<Figure src="work/rocket-pro-notifications/04-problem-58-email-templates-for-a-single-client.png" alt={"58 email templates for a single client"} ratio={2.021} />
-
+  <Figure src="work/rocket-pro-notifications/04-problem-58-email-templates-for-a-single-client.png" alt="58 email templates for a single client" labelCaption={false} ratio={2.021} fit="" size="full" panel={false} />
 </Section>
 
-<Section tabletMax={720}>
+<Section pad={[]} gap={[]} tabletMax={720}>
+  <Eyebrow text="Going deeper" />
 
-<Eyebrow>Going deeper</Eyebrow>
+  ## The design of email inboxes make it hard to convey urgency.
 
-## The design of email inboxes make it hard to convey urgency.
+  Beyond the amount of emails one can receive, the design of an inbox makes it hard to convey urgency. It's easy for emails to look similar and that makes it hard for brokers to distinguish the ones that are important.
 
-Beyond the amount of emails one can receive, the design of an inbox makes it hard to convey urgency. It's easy for emails to look similar and that makes it hard for brokers to distinguish the ones that are important.
-
-<Figure src="work/rocket-pro-notifications/05-going-deeper-a-broker-s-inbox-every-email-looking-alike.png" alt={"A broker's inbox — every email looking alike"} ratio={1.481} panel />
-
+  <Figure src="work/rocket-pro-notifications/05-going-deeper-a-broker-s-inbox-every-email-looking-alike.png" alt="A broker's inbox — every email looking alike" labelCaption={false} ratio={1.481} fit="" size="full" panel />
 </Section>
 
-<Section>
+<Section pad={[]} gap={[]}>
+  <Eyebrow text="Ideation" nav="Ideation" />
 
-<Eyebrow nav="Ideation">Ideation</Eyebrow>
+  ## How might we decrease the chance of our partners missing critical updates with the portal?
 
-## How might we decrease the chance of our partners missing critical updates with the portal?
+  Designing for the portal was the most obvious solution because prior research done on mortgage brokers shows that they spend a majority of their time on a desktop device.
 
-Designing for the portal was the most obvious solution because prior research done on mortgage brokers shows that they spend a majority of their time on a desktop device.
+  <Cards items={[{"title":"Web Portal","body":"Mortgage broker's primary platform.","icon":"yes"},{"title":"Email","body":"Current medium of notifications.","icon":"yes"}]} size="" cols={[]} stack={false} muted={false} outline={false} top={false} />
 
-<Cards items={[
-  {
-    "title": "Web Portal",
-    "body": "Mortgage broker's primary platform.",
-    "icon": "yes"
-  },
-  {
-    "title": "Email",
-    "body": "Current medium of notifications.",
-    "icon": "yes"
-  }
-]} />
-
-<Cards items={[
-  {
-    "title": "SMS Messaging",
-    "body": "Not currently available.",
-    "icon": "no"
-  },
-  {
-    "title": "Mobile App",
-    "body": "Not currently available.",
-    "icon": "no"
-  }
-]} />
-
+  <Cards items={[{"title":"SMS Messaging","body":"Not currently available.","icon":"no"},{"title":"Mobile App","body":"Not currently available.","icon":"no"}]} size="" cols={[]} stack={false} muted={false} outline={false} top={false} />
 </Section>
 
-<Section>
+<Section pad={[]} gap={[]}>
+  <Eyebrow text="Organizing" />
 
-<Eyebrow>Organizing</Eyebrow>
+  ## Categorizing 58 different email templates
 
-## Categorizing 58 different email templates
+  We split the 58 different email templates into three categories. Categorizing each notification is a necessary step because it allows them to understand which notifications are urgent at a glance.
 
-We split the 58 different email templates into three categories. Categorizing each notification is a necessary step because it allows them to understand which notifications are urgent at a glance.
-
-<Cards items={[
-  {
-    "title": "Urgent notifications",
-    "body": "Give actionable steps to brokers to address something that's time-sensitive.",
-    "tint": "#f4e4da"
-  },
-  {
-    "title": "Loan updates",
-    "body": "Inform users of workflow changes or approvals in loan pipeline.",
-    "tint": "#edf1ff"
-  },
-  {
-    "title": "Rocket updates",
-    "body": "Inform users about Pro feature updates and market-related news.",
-    "tint": "#f0eed9"
-  }
-]} />
-
+  <Cards items={[{"title":"Urgent notifications","body":"Give actionable steps to brokers to address something that's time-sensitive.","tint":"#f4e4da","icon":""},{"title":"Loan updates","body":"Inform users of workflow changes or approvals in loan pipeline.","tint":"#edf1ff","icon":""},{"title":"Rocket updates","body":"Inform users about Pro feature updates and market-related news.","tint":"#f0eed9","icon":""}]} size="" cols={[]} stack={false} muted={false} outline={false} top={false} />
 </Section>
 
-<Section>
+<Section pad={[]} gap={[]}>
+  <Eyebrow text="Early designs" nav="Early Designs" />
 
-<Eyebrow nav="Early Designs">Early designs</Eyebrow>
+  ## Showing my early designs
 
-## Showing my early designs
+  Once we had a good idea of what the designs might look like, we would bring that into user testing.
 
-Once we had a good idea of what the designs might look like, we would bring that into user testing.
+  <Figure src="work/rocket-pro-notifications/06-early-designs-early-notification-panel-explorations.png" alt="Early notification panel explorations" labelCaption={false} ratio={1.598} fit="contain" size="full" panel={false} />
 
-<Figure src="work/rocket-pro-notifications/06-early-designs-early-notification-panel-explorations.png" alt={"Early notification panel explorations"} ratio={1.598} fit="contain" />
-
-<Figure src="work/rocket-pro-notifications/07-early-designs-early-notification-panel-explorations-continued.png" alt={"Early notification panel explorations, continued"} ratio={1.583} fit="contain" />
-
+  <Figure src="work/rocket-pro-notifications/07-early-designs-early-notification-panel-explorations-continued.png" alt="Early notification panel explorations, continued" labelCaption={false} ratio={1.583} fit="contain" size="full" panel={false} />
 </Section>
 
-<Section>
+<Section pad={[]} gap={[]}>
+  <Eyebrow text="Design justification" />
 
-<Eyebrow>Design justification</Eyebrow>
+  ## Bucketed View vs. Full View
 
-## Bucketed View vs. Full View
+  When designs started, there were two trains of thought: one design where a notification overlay shows all notifications in on tab and one where the notifications are separated into their own respective tabs.
 
-When designs started, there were two trains of thought: one design where a notification overlay shows all notifications in on tab and one where the notifications are separated into their own respective tabs.
-
-<Figure src="work/rocket-pro-notifications/08-design-justification-bucketed-view-and-full-view-side-by-side.png" alt={"Bucketed view and full view, side by side"} height={216} fit="contain" />
-
+  <Figure src="work/rocket-pro-notifications/08-design-justification-bucketed-view-and-full-view-side-by-side.png" alt="Bucketed view and full view, side by side" labelCaption={false} height={216} fit="contain" size="full" panel={false} />
 </Section>
 
-<Section>
+<Section pad={[]} gap={[]}>
+  <Eyebrow text="Testing" nav="User Testing" />
 
-<Eyebrow nav="User Testing">Testing</Eyebrow>
+  ## Finding what's best for our users
 
-## Finding what's best for our users
+  Partnering with the internal research team, two of my designs were used in a research study with five mortgage brokers. The goal was to understand which of the designs best suited our user's needs.
 
-Partnering with the internal research team, two of my designs were used in a research study with five mortgage brokers. The goal was to understand which of the designs best suited our user's needs.
-
-<FigureRow items={[
-  {
-    "src": "work/rocket-pro-notifications/09-testing-design-1-all-notifications.jpg",
-    "alt": "Design 1: All notifications",
-    "ratio": 0.548,
-    "fit": "contain",
-    "caption": "**Design 1:** All notifications"
-  },
-  {
-    "src": "work/rocket-pro-notifications/10-testing-design-2-tabbed-notifications.png",
-    "alt": "Design 2: Tabbed notifications",
-    "ratio": 0.548,
-    "fit": "contain",
-    "caption": "**Design 2:** Tabbed notifications"
-  }
-]} stack />
-
+  <FigureRow items={[{"src":"work/rocket-pro-notifications/09-testing-design-1-all-notifications.jpg","alt":"Design 1: All notifications","caption":"**Design 1:** All notifications","ratio":0.548,"fit":"contain"},{"src":"work/rocket-pro-notifications/10-testing-design-2-tabbed-notifications.png","alt":"Design 2: Tabbed notifications","caption":"**Design 2:** Tabbed notifications","ratio":0.548,"fit":"contain"}]} stack />
 </Section>
 
-<Section>
+<Section pad={[]} gap={[]}>
+  <Eyebrow text="Test results" nav="Test Results" />
 
-<Eyebrow nav="Test Results">Test results</Eyebrow>
+  ## 80% of participants preferred the tabbed notifications
 
-## 80% of participants preferred the tabbed notifications
+  Of the five tests conducted, four participants preferred the tabbed notification approach. While various reasons were given, the recurring one was a desire to see the most urgent notifications without the other notifications cluttering the display.
 
-Of the five tests conducted, four participants preferred the tabbed notification approach. While various reasons were given, the recurring one was a desire to see the most urgent notifications without the other notifications cluttering the display.
-
-<Figure src="work/rocket-pro-notifications/11-test-results-participant-preference-across-the-five-sessions.png" alt={"Participant preference across the five sessions"} height={150} fit="contain" />
-
+  <Figure src="work/rocket-pro-notifications/11-test-results-participant-preference-across-the-five-sessions.png" alt="Participant preference across the five sessions" labelCaption={false} height={150} fit="contain" size="full" panel={false} />
 </Section>
 
-<Section>
+<Section pad={[]} gap={[]}>
+  <Eyebrow text="Edge cases" />
 
-<Eyebrow>Edge cases</Eyebrow>
+  ## Not all problems can be solved with one solution
 
-## Not all problems can be solved with one solution
-
-One challenge I kept running into was talking myself out of designs by fixating on edge cases. Brokers aren't on the portal 24/7 and can still miss notifications. But the goal was never to eliminate missed notifications entirely. It was to reduce them. Once I reframed the problem that way, I could move forward with confidence.
-
+  One challenge I kept running into was talking myself out of designs by fixating on edge cases. Brokers aren't on the portal 24/7 and can still miss notifications. But the goal was never to eliminate missed notifications entirely. It was to reduce them. Once I reframed the problem that way, I could move forward with confidence.
 </Section>
 
-<Section>
+<Section pad={[]} gap={[]}>
+  <Eyebrow text="Final design" nav="Final Design" />
 
-<Eyebrow nav="Final Design">Final design</Eyebrow>
+  ## Tab-separated notifications approach
 
-## Tab-separated notifications approach
+  For three weeks, I worked alongside content designers, senior UX researchers, and senior product designers to come up with the foundation of a notification system.
 
-For three weeks, I worked alongside content designers, senior UX researchers, and senior product designers to come up with the foundation of a notification system.
-
-<Figure src="work/rocket-pro-notifications/notification-panel-walkthrough.mp4" alt={"Notification panel walkthrough"} ratio={1.526} panel />
-
+  <Figure src="work/rocket-pro-notifications/notification-panel-walkthrough.mp4" alt="Notification panel walkthrough" labelCaption={false} ratio={1.526} fit="" size="full" panel />
 </Section>
 
-<Section>
+<Section pad={[]} gap={[]}>
+  <Eyebrow text="Next steps" nav="Next Steps" />
 
-<Eyebrow nav="Next Steps">Next steps</Eyebrow>
+  ## Exploring notifications further
 
-## Exploring notifications further
+  While my internship ended before I could act on these findings, the research pointed clearly toward a few directions worth exploring. All of these next steps are based on the feedback that we gathered from the A/B testing.
 
-While my internship ended before I could act on these findings, the research pointed clearly toward a few directions worth exploring. All of these next steps are based on the feedback that we gathered from the A/B testing.
+  1. **Explore notification preferences.**
 
-1. **Explore notification preferences.**
+     The tabbed approach assumes that brokers want all three categories equally. In reality, a broker who is buried in work might want to mute specific notifications like Rocket Updates. We also have quotes from mortgage brokers mentioning that they don't need to read specific updates. Providing a preference panel gives brokers the ability to control their notifications.
+  2. **Notification panel interactions.**
 
-   The tabbed approach assumes that brokers want all three categories equally. In reality, a broker who is buried in work might want to mute specific notifications like Rocket Updates. We also have quotes from mortgage brokers mentioning that they don't need to read specific updates. Providing a preference panel gives brokers the ability to control their notifications.
-
-2. **Notification panel interactions.**
-
-   The current design surfaces notifications but still requires brokers to navigate elsewhere to act on them. I would want to explore how we can provide mortgage brokers the ability to take direct action from the notification itself without leaving the panel.
-
+     The current design surfaces notifications but still requires brokers to navigate elsewhere to act on them. I would want to explore how we can provide mortgage brokers the ability to take direct action from the notification itself without leaving the panel.
 </Section>

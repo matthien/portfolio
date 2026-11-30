@@ -2,6 +2,13 @@
 import { defineConfig } from 'astro/config';
 
 import mdx from '@astrojs/mdx';
+import react from '@astrojs/react';
+import keystatic from '@keystatic/astro';
+import { argv } from 'node:process';
+
+// The Keystatic editor (/keystatic) runs only under `astro dev`. It needs
+// server routes, so leaving it out of builds keeps the published site static.
+const isDev = argv.includes('dev');
 
 // https://astro.build/config
 export default defineConfig({
@@ -18,5 +25,5 @@ export default defineConfig({
   // Code in case studies is plain white on black, as on Framer
   markdown: { syntaxHighlight: false },
 
-  integrations: [mdx()],
+  integrations: [mdx(), ...(isDev ? [react(), keystatic()] : [])],
 });

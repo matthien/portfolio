@@ -8,9 +8,11 @@ import { slugify } from '../../lib/slug';
 
 interface Props {
   nav?: string;
+  /** The label. The editor writes it here; hand-written MDX can use the slot. */
+  text?: string;
 }
 
-const { nav } = Astro.props;
+const { nav, text } = Astro.props;
 ---
 
-<p class="eyebrow" id={nav ? slugify(nav) : undefined}><slot /></p>
+<p class="eyebrow" id={nav ? slugify(nav) : undefined}>{text ? text : <slot />}</p>
