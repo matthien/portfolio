@@ -1,0 +1,162 @@
+---
+/*
+ * "Read case study" label that follows the mouse over the Home grid's cards.
+ * Decorative only: the cards keep their own names, focus styles and links.
+ *
+ * One label for the page, created on the first hover, and only for a real
+ * mouse or trackpad from 900px up. It wipes open left to right on entering a
+ * card, closes right to left on leaving, stays open between cards, and hides
+ * on scroll until the pointer moves again.
+ *
+ * Give it the selector of the element that holds the cards.
+ */
+interface Props {
+  grid: string;
+}
+
+const { grid } = Astro.props;
+---
+
+<cursor-label data-grid={grid}></cursor-label>
+
+<script>
+  const QUERY = '(hover: hover) and (pointer: fine) and (width >= 900px)';
+  const CARD = 'a.card';
+  // Label's top-left corner from the cursor tip, and the gap when it flips
+  const OFFSET_X = 16;
+  const OFFSET_Y = 20;
+
+  class CursorLabel extends HTMLElement {
+    connectedCallback() {
+      const grid = document.querySelector<HTMLElement>(this.dataset.grid ?? '');
+      if (!grid) return;
+
+      const fine = window.matchMedia(QUERY);
+      let label: HTMLElement | null = null;
+      let x = 0;
+      let y = 0;
+      let frame = 0;
+      let open = false;
+      // Set by a scroll with the pointer still; cleared by the next move
+      let scrolled = false;
+
+      const place = () => {
+        frame = 0;
+        if (!label) return;
+        const { offsetWidth: w, offsetHeight: h } = label;
+        let left = x + OFFSET_X;
+        let top = y + OFFSET_Y;
+        if (left + w > window.innerWidth) left = x - OFFSET_X - w;
+        if (top + h > window.innerHeight) top = y - OFFSET_Y - h;
+        label.style.transform = `translate3d(${left}px, ${top}px, 0)`;
+      };
+
+      const schedule = () => {
+        if (!frame) frame = requestAnimationFrame(place);
+      };
+
+      const setOpen = (next: boolean) => {
+        if (next === open || !label) return;
+        open = next;
+        label.classList.toggle('is-open', open);
+      };
+
+      const show = (card: HTMLAnchorElement) => {
+        if (!fine.matches || scrolled) return;
+        if (!label) {
+          label = document.createElement('div');
+          label.className = 'cursor-label t-mono';
+          label.setAttribute('aria-hidden', 'true');
+          document.body.append(label);
+        }
+        setText(card);
+        place();
+        setOpen(true);
+      };
+
+      const cardOf = (target: EventTarget | null) =>
+        target instanceof Element ? target.closest<HTMLAnchorElement>(CARD) : null;
+
+      // Cards that open another site in a new tab say so
+      const setText = (card: HTMLAnchorElement) => {
+        if (!label) return;
+        const text = card.target === '_blank' ? 'Read case study (external link)' : 'Read case study';
+        if (label.textContent !== text) label.textContent = text;
+      };
+
+      grid.addEventListener('pointermove', (event) => {
+        if (event.pointerType !== 'mouse') return;
+        x = event.clientX;
+        y = event.clientY;
+        scrolled = false;
+        const card = cardOf(event.target);
+        if (card) {
+          if (open) {
+            setText(card);
+            schedule();
+          } else show(card);
+        } else {
+          setOpen(false);
+        }
+      });
+
+      grid.addEventListener('pointerover', (event) => {
+        const card = cardOf(event.target);
+        if (event.pointerType !== 'mouse' || !card) return;
+        x = event.clientX;
+        y = event.clientY;
+        if (open) setText(card);
+        show(card);
+      });
+
+      // Leaving a card for anything but another card closes the label
+      grid.addEventListener('pointerout', (event) => {
+        if (!cardOf(event.relatedTarget)) setOpen(false);
+      });
+
+      window.addEventListener(
+        'scroll',
+        () => {
+          if (!open) return;
+          scrolled = true;
+          setOpen(false);
+        },
+        { passive: true },
+      );
+
+      fine.addEventListener('change', () => {
+        if (!fine.matches) setOpen(false);
+      });
+    }
+  }
+
+  customElements.define('cursor-label', CursorLabel);
+</script>
+
+<style is:global>
+  @media (hover: hover) and (pointer: fine) {
+    .cursor-label {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: var(--z-cursor);
+      padding: 6px 8px;
+      background: var(--ink);
+      color: #ffffff;
+      white-space: nowrap;
+      pointer-events: none;
+      clip-path: inset(0 100% 0 0);
+      transition: clip-path 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .cursor-label.is-open {
+      clip-path: inset(0 0 0 0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cursor-label {
+      transition: none;
+    }
+  }
+</style>

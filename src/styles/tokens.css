@@ -115,6 +115,7 @@
   /* Stacking */
   --z-menu: 50;
   --z-menu-button: 60;
+  --z-cursor: 70;
 
   /*
    * Case study pages. These match the case studies on the Framer site, which
