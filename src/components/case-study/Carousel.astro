@@ -13,6 +13,7 @@
  */
 import { Image } from 'astro:assets';
 import { imageAsset } from '../../lib/assets';
+import { triple } from '../../lib/props';
 
 interface Props {
   label: string;
@@ -22,7 +23,8 @@ interface Props {
   slideWidth?: number;
 }
 
-const { label, images, panel = false, height, slideWidth } = Astro.props;
+const { label, images, panel = false, slideWidth } = Astro.props;
+const height = triple(Astro.props.height);
 const vars =
   [
     height && `--h-m: ${height[0]}px; --h-t: ${height[1]}px; --h-d: ${height[2]}px`,

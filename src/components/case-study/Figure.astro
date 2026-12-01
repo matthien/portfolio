@@ -26,6 +26,7 @@
 import { Image } from 'astro:assets';
 import { imageAsset } from '../../lib/assets';
 import { videoUrl } from '../../lib/videos';
+import { option } from '../../lib/props';
 
 interface Props {
   src: string;
@@ -72,18 +73,18 @@ const {
   ratio,
   height,
   tabletHeight,
-  fit = 'cover',
   panel = false,
   radius,
   centerCaption = false,
   labelCaption = false,
-  size = 'full',
   sizes = '(width >= 1200px) 920px, (width >= 810px) 720px, calc(100vw - 32px)',
   crop: cropProp,
   max,
   panelPadding,
   panelRadius,
 } = Astro.props;
+const fit = option(Astro.props.fit, 'cover');
+const size = option(Astro.props.size, 'full');
 const crop: Crop | undefined =
   typeof cropProp === 'string' ? (cropProp.trim() ? JSON.parse(cropProp) : undefined) : cropProp;
 const isVideo = src.endsWith('.mp4');

@@ -7,6 +7,7 @@
  */
 import type { ImageMetadata } from 'astro';
 import { Image } from 'astro:assets';
+import { triple } from '../../lib/props';
 
 interface Props {
   href: string;
@@ -20,7 +21,8 @@ interface Props {
   max?: number;
 }
 
-const { href, title, tags, client, cover, gap, max } = Astro.props;
+const { href, title, tags, client, cover, max } = Astro.props;
+const gap = triple(Astro.props.gap);
 const vars =
   [gap && `--gap-m: ${gap[0]}px; --gap-t: ${gap[1]}px; --gap-d: ${gap[2]}px`, max && `--next-max: ${max}px`]
     .filter(Boolean)

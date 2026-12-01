@@ -37,20 +37,22 @@ interface Props {
   stackMax?: number;
 }
 
+import { option, triple } from '../../lib/props';
+
 const {
   items,
-  size = 'lg',
   stack = true,
   muted = false,
   outline = false,
   gap,
-  cols,
   max,
   above,
   titleMin,
   top = false,
   stackMax,
 } = Astro.props;
+const size = option(Astro.props.size, 'lg');
+const cols = triple(Astro.props.cols);
 const vars = [
   gap && `--gap: ${gap}px`,
   max && `--card-max: ${max}px`,
