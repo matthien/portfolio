@@ -5,12 +5,14 @@ import NavLinks from './NavLinks.astro';
 
 interface Props {
   pathname: string;
+  /** The page's theme. The sidebar carries it itself so it can fade (below). */
+  theme: 'light' | 'mat';
 }
 
-const { pathname } = Astro.props;
+const { pathname, theme } = Astro.props;
 ---
 
-<aside class="sidebar">
+<aside class="sidebar" data-theme={theme} transition:persist="sidebar">
   <p class="t-name"><a class="home-link" href="/">{site.name}</a></p>
   <div class="bio-wrap">
     <Bio />
@@ -23,6 +25,43 @@ const { pathname } = Astro.props;
   </div>
   <p class="footer t-mono muted">{site.footer}</p>
 </aside>
+
+<script>
+  import { isActive } from '../lib/site';
+
+  /*
+   * The sidebar is kept across navigations rather than re-rendered, so after
+   * each one its current-page link (dash and aria-current) and its theme are
+   * updated here to match the new page.
+   *
+   * The theme is switched only once the sidebar is back on the page. Astro
+   * moves it into the new page, and a CSS transition can't start on an
+   * element that has just been inserted, so changing it any earlier (as the
+   * page's own theme does) would jump instead of fade.
+   */
+  let fadeTimer: number | undefined;
+
+  document.addEventListener('astro:after-swap', () => {
+    const sidebar = document.querySelector<HTMLElement>('.sidebar');
+    if (!sidebar) return;
+
+    sidebar.querySelectorAll<HTMLAnchorElement>('.nav-link').forEach((link) => {
+      const active = isActive(link.getAttribute('href') ?? '', location.pathname);
+      link.classList.toggle('active', active);
+      if (active) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    });
+
+    const theme = document.documentElement.dataset.theme ?? 'light';
+    if (sidebar.dataset.theme === theme) return;
+    // Settle the current colors first, so the change below transitions.
+    void getComputedStyle(sidebar).backgroundColor;
+    sidebar.classList.add('theme-fading');
+    sidebar.dataset.theme = theme;
+    window.clearTimeout(fadeTimer);
+    fadeTimer = window.setTimeout(() => sidebar.classList.remove('theme-fading'), 500);
+  });
+</script>
 
 <style>
   .sidebar {
@@ -37,6 +76,38 @@ const { pathname } = Astro.props;
     padding: var(--space-6) var(--space-4);
     /* On a short window, scroll instead of letting the link groups collide */
     overflow-y: auto;
+    /*
+     * The same colors the page gives it anyway, so nothing changes on
+     * screen. Set here so they can fade (below) while the page behind
+     * switches instantly.
+     */
+    background: var(--bg);
+    color: var(--ink);
+  }
+
+  /*
+   * Theme fade. The sidebar is kept across navigations (transition:persist)
+   * and carries its own data-theme, so when the theme changes (to or from
+   * /thoughtscape) the script below switches it and its colors move from
+   * white to dark, or back, over 0.45s. .theme-fading is only on for that
+   * change, so hover and other transitions are untouched the rest of the
+   * time. The dash keeps its own transition, so it still slides to the new
+   * page's link.
+   */
+  @media (prefers-reduced-motion: no-preference) {
+    /* Only the elements that set their own color. Everything else inherits
+       the sidebar's as it fades; giving those a transition of their own
+       would make them trail behind and snap at the end. */
+    .sidebar.theme-fading,
+    .sidebar.theme-fading :global(:is(.nav-link, .contact-link, .muted)) {
+      /* Gets going sooner than plain ease, so it keeps up with the page
+         switching, without rushing: halfway between ease and --ease-out,
+         which felt too quick. */
+      transition:
+        background-color 0.45s cubic-bezier(0.2, 0.6, 0.35, 1),
+        color 0.45s cubic-bezier(0.2, 0.6, 0.35, 1),
+        border-color 0.45s cubic-bezier(0.2, 0.6, 0.35, 1);
+    }
   }
 
   .bio-wrap {

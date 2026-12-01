@@ -1,6 +1,7 @@
 ---
 import '../styles/tokens.css';
 import '../styles/global.css';
+import { ClientRouter } from 'astro:transitions';
 import { site } from '../lib/site';
 import Bio from '../components/Bio.astro';import MobileMenu from '../components/MobileMenu.astro';
 import Sidebar from '../components/Sidebar.astro';
@@ -40,7 +41,20 @@ const canonical = new URL(pathname, Astro.site ?? site.url).href;
 ---
 
 <!doctype html>
-<html lang="en" data-theme={theme === 'mat' ? 'mat' : undefined}>
+<!--
+  Pages with the sidebar (Work, About, Thoughtscape) navigate between each
+  other without a full reload, so the sidebar stays on screen and can fade
+  between the light and dark (mat) themes (see Sidebar.astro). The page
+  content still swaps instantly, as before: no cross-fade (animate="none",
+  and fallback="swap" in browsers without view transitions). Case studies
+  (bare) don't load the router, so links to and from them are ordinary page
+  loads.
+-->
+<html
+  lang="en"
+  data-theme={theme === 'mat' ? 'mat' : undefined}
+  transition:animate="none"
+>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -48,7 +62,9 @@ const canonical = new URL(pathname, Astro.site ?? site.url).href;
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/png" href="/favicon.png" />
+
     <meta name="theme-color" content={theme === 'mat' ? '#19191b' : '#ffffff'} />
+    {!bare && <ClientRouter fallback="swap" />}
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={site.name} />
@@ -70,7 +86,7 @@ const canonical = new URL(pathname, Astro.site ?? site.url).href;
   <body>
     {bare ? <slot /> : (
     <div class="shell">
-      <Sidebar pathname={pathname} />
+      <Sidebar pathname={pathname} theme={theme} />
 
       <header class="mobile-header" data-menu-inert>
         <p class="t-mobile-header"><a class="home-link" href="/">{site.name}</a></p>

@@ -7,12 +7,6 @@
  */
 :root {
   /* Color */
-  --bg: #ffffff;
-  --ink: #000000;
-  --muted: #737373;
-  --media-placeholder: #888888;
-  --tag-ink: #666666;
-  --line: #e5e5e5;
 
   /* Font families */
   --font-sans: Geist, "Helvetica Neue", Arial, sans-serif;
@@ -107,6 +101,15 @@
   --card-rise: 16px;
   --card-blur: 8px;
   --dur-dash-fade: 120ms;
+  /*
+   * Case study entrance: Framer's spring (bounce 0.2) sampled into a curve
+   * that overshoots 1.5%. Framer's 1.5s and 1s springs take these to settle.
+   */
+  --ease-spring: linear(0, 0.022, 0.077, 0.153, 0.241, 0.334, 0.426, 0.515, 0.596, 0.67, 0.736, 0.793, 0.841, 0.881, 0.915, 0.942, 0.963, 0.979, 0.992, 1.001, 1.007, 1.011, 1.014, 1.015, 1.015, 1.015, 1.014, 1.013, 1.011, 1.01, 1.008, 1.007, 1.006, 1.005, 1.004, 1.003, 1.002, 1.002, 1.001, 1.001, 1);
+  --dur-cs-enter: 1930ms;
+  --dur-cs-enter-fast: 1280ms;
+  --cs-enter-stagger: 200ms;
+  --cs-enter-rise: 150px;
   --hover-lift: -4px;
   --hover-dim: 0.8;
   /* Soft shadow under a lifted thumbnail */
@@ -141,12 +144,33 @@
 }
 
 /*
+ * Light theme colors, the default. Also applied by [data-theme] on an element
+ * (the sidebar carries its own theme so it can fade between the two; see
+ * Sidebar.astro).
+ */
+:root,
+[data-theme='light'] {
+  --bg: #ffffff;
+  --ink: #000000;
+  --muted: #737373;
+  --media-placeholder: #888888;
+  --tag-ink: #666666;
+  --line: #e5e5e5;
+}
+
+/*
  * Mat theme: the Thoughtscape page. The page, sidebar and mobile menu take
  * Thoughtscape's dark mat color so the embed runs straight into them.
  * Text colors are Thoughtscape's own (white titles, #8a8a90 muted), which
  * keeps muted text at 5.1:1 contrast on the mat.
  */
-:root[data-theme='mat'] {
+/* Only on an element: the page itself keeps the browser's default. */
+[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='mat'],
+[data-theme='mat'] {
   color-scheme: dark;
   --bg: var(--thoughtscape-mat);
   --ink: #ffffff;

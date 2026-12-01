@@ -21,6 +21,7 @@ const { href, title, tag, cover, hoverVideo, external = false } = Astro.props;
   class:list={['card', { 'has-video': hoverVideo }]}
   href={href}
   {...external && { target: '_blank', rel: 'noopener' }}
+  data-astro-reload={external ? undefined : ''}
 >
   <div class="media">
     {
@@ -66,35 +67,43 @@ const { href, title, tag, cover, hoverVideo, external = false } = Astro.props;
     window.matchMedia('(hover: hover)').matches &&
     !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  document.querySelectorAll('.card.has-video').forEach((card) => {
-    const video = card.querySelector<HTMLVideoElement>('video.video');
-    if (!video) return;
+  // Runs on first load and after each navigation (the ClientRouter swaps the
+  // page in place). Cards already set up are skipped.
+  function initCards() {
+    document.querySelectorAll<HTMLElement>('.card.has-video:not([data-video-ready])').forEach((card) => {
+      const video = card.querySelector<HTMLVideoElement>('video.video');
+      if (!video) return;
+      card.dataset.videoReady = '';
 
-    const start = () => {
-      if (!canPlay()) return;
-      if (video.dataset.src) {
-        video.src = video.dataset.src;
-        delete video.dataset.src;
-      }
-      video.currentTime = 0;
-      video.play().catch(() => {});
-    };
+      const start = () => {
+        if (!canPlay()) return;
+        if (video.dataset.src) {
+          video.src = video.dataset.src;
+          delete video.dataset.src;
+        }
+        video.currentTime = 0;
+        video.play().catch(() => {});
+      };
 
-    const stop = () => {
-      video.pause();
-      video.classList.remove('is-playing');
-    };
+      const stop = () => {
+        video.pause();
+        video.classList.remove('is-playing');
+      };
 
-    video.addEventListener('playing', () => video.classList.add('is-playing'));
-    card.addEventListener('pointerenter', start);
-    card.addEventListener('focusin', start);
-    card.addEventListener('pointerleave', () => {
-      if (!card.contains(document.activeElement)) stop();
+      video.addEventListener('playing', () => video.classList.add('is-playing'));
+      card.addEventListener('pointerenter', start);
+      card.addEventListener('focusin', start);
+      card.addEventListener('pointerleave', () => {
+        if (!card.contains(document.activeElement)) stop();
+      });
+      card.addEventListener('focusout', () => {
+        if (!card.matches(':hover')) stop();
+      });
     });
-    card.addEventListener('focusout', () => {
-      if (!card.matches(':hover')) stop();
-    });
-  });
+  }
+
+  initCards();
+  document.addEventListener('astro:after-swap', initCards);
 </script>
 
 <style>

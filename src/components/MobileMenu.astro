@@ -165,10 +165,25 @@ const { pathname, always = false } = Astro.props;
 </style>
 
 <script>
-  const button = document.querySelector<HTMLButtonElement>('[data-menu-button]');
-  const menu = document.querySelector<HTMLElement>('[data-menu]');
+  /*
+   * Set up on first load, and again after each navigation on pages that use
+   * the ClientRouter (Work, About, Thoughtscape), where the page is swapped
+   * in place and this script doesn't run again. Listeners on document and
+   * window belong to one page's menu, so they're removed when the next one
+   * is set up.
+   */
+  let controller: AbortController | undefined;
 
-  if (button && menu) {
+  function initMenu() {
+    const button = document.querySelector<HTMLButtonElement>('[data-menu-button]');
+    const menu = document.querySelector<HTMLElement>('[data-menu]');
+    if (!button || !menu || 'menuReady' in button.dataset) return;
+    button.dataset.menuReady = '';
+
+    controller?.abort();
+    controller = new AbortController();
+    const { signal } = controller;
+
     const background = document.querySelectorAll<HTMLElement>('[data-menu-inert]');
 
     const setOpen = (open: boolean, returnFocus = false) => {
@@ -189,15 +204,26 @@ const { pathname, always = false } = Astro.props;
       link.addEventListener('click', () => setOpen(false));
     });
 
-    document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && isOpen()) setOpen(false, true);
-    });
+    document.addEventListener(
+      'keydown',
+      (event) => {
+        if (event.key === 'Escape' && isOpen()) setOpen(false, true);
+      },
+      { signal }
+    );
 
     // Close if the viewport grows to desktop, or the page is restored from the back/forward cache.
     const desktop = 'always' in menu.dataset ? '(width >= 1200px)' : '(width >= 900px)';
-    matchMedia(desktop).addEventListener('change', (event) => {
-      if (event.matches) setOpen(false);
-    });
-    window.addEventListener('pageshow', () => setOpen(false));
+    matchMedia(desktop).addEventListener(
+      'change',
+      (event) => {
+        if (event.matches) setOpen(false);
+      },
+      { signal }
+    );
+    window.addEventListener('pageshow', () => setOpen(false), { signal });
   }
+
+  initMenu();
+  document.addEventListener('astro:after-swap', initMenu);
 </script>

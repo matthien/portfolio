@@ -63,6 +63,16 @@ const { sections } = Astro.props;
 </script>
 
 <style>
+  /*
+   * Glide to a section, as Framer's nav does (it uses the browser's smooth
+   * scrollIntoView). Each eyebrow's scroll-margin-top keeps it 48px down.
+   */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html:has(.section-nav)) {
+      scroll-behavior: smooth;
+    }
+  }
+
   .section-nav {
     position: sticky;
     top: 48px;

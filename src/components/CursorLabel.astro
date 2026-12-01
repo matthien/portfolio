@@ -27,9 +27,22 @@ const { grid } = Astro.props;
   const OFFSET_Y = 20;
 
   class CursorLabel extends HTMLElement {
+    // Removes this instance's window listeners and label when the page is
+    // swapped out by a navigation (the ClientRouter keeps the window, so they
+    // would otherwise pile up). A new instance sets itself up on the new page.
+    #cleanup = new AbortController();
+    #label: HTMLElement | null = null;
+
+    disconnectedCallback() {
+      this.#cleanup.abort();
+      this.#label?.remove();
+    }
+
     connectedCallback() {
       const grid = document.querySelector<HTMLElement>(this.dataset.grid ?? '');
       if (!grid) return;
+      this.#cleanup = new AbortController();
+      const { signal } = this.#cleanup;
 
       const fine = window.matchMedia(QUERY);
       let label: HTMLElement | null = null;
@@ -68,6 +81,7 @@ const { grid } = Astro.props;
           label.className = 'cursor-label t-mono';
           label.setAttribute('aria-hidden', 'true');
           document.body.append(label);
+          this.#label = label;
         }
         setText(card);
         place();
@@ -121,12 +135,16 @@ const { grid } = Astro.props;
           scrolled = true;
           setOpen(false);
         },
-        { passive: true },
+        { passive: true, signal },
       );
 
-      fine.addEventListener('change', () => {
-        if (!fine.matches) setOpen(false);
-      });
+      fine.addEventListener(
+        'change',
+        () => {
+          if (!fine.matches) setOpen(false);
+        },
+        { signal },
+      );
     }
   }
 

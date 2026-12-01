@@ -90,6 +90,16 @@ const meta = [
 const heroImage = data.heroImage ?? data.cover;
 const heroAlt = data.heroImage ? (data.heroAlt ?? '') : (data.coverAlt ?? '');
 const sections = navSections(entry.body ?? '');
+
+/*
+ * Entrance order, as on the Framer site: headline, each meta group, the
+ * CTA, the hero, then the section nav, 0.2s apart (see .enter below).
+ * Framer's template keeps four meta slots, so with fewer groups and no
+ * CTA (Genius) the hero still waits its usual 1.2s.
+ */
+const ctaStep = meta.length + 1;
+const heroStep = Math.max(ctaStep + (data.heroCta ? 1 : 0), 5);
+const navStep = heroStep + 1;
 ---
 
 <BaseLayout
@@ -125,13 +135,13 @@ const sections = navSections(entry.body ?? '');
           </span>
         </div>
 
-        <div class="title-block">
-          <h1 class="headline">{data.heading ?? data.title}</h1>
+        <div class="title-block" style={`--cta-i: ${ctaStep}`}>
+          <h1 class="headline enter" style="--i: 0">{data.heading ?? data.title}</h1>
           {
             meta.length > 0 && (
               <dl class="meta" style={data.metaGap ? `--meta-gap: ${data.metaGap}px` : undefined}>
-                {meta.map((group) => (
-                  <div class="meta-group">
+                {meta.map((group, index) => (
+                  <div class="meta-group enter" style={`--i: ${index + 1}`}>
                     <dt>{group.label}</dt>
                     <div class="meta-values">
                       {group.values.map((value) => (
@@ -149,7 +159,7 @@ const sections = navSections(entry.body ?? '');
 
       {
         data.heroEmbed && (
-          <div class="hero-media">
+          <div class="hero-media enter rise" style={`--i: ${heroStep}`}>
             <div class="embed-panel">
               <iframe
                 class="embed"
@@ -165,7 +175,7 @@ const sections = navSections(entry.body ?? '');
 
       {
         data.heroVideo && (
-          <div class="hero-media">
+          <div class="hero-media enter rise" style={`--i: ${heroStep}`}>
             <div class="hero-video-box">
             <video
               class="hero-video case-video"
@@ -185,7 +195,7 @@ const sections = navSections(entry.body ?? '');
 
       {
         !data.heroEmbed && !data.heroVideo && heroImage && (
-          <div class="hero-media">
+          <div class="hero-media enter rise" style={`--i: ${heroStep}`}>
             {data.heroBand ? (
               <div
                 class:list={[
@@ -224,7 +234,7 @@ const sections = navSections(entry.body ?? '');
       <div class:list={['row', { narrow: data.column === 'narrow' }]}>
         {
           sections.length > 0 && (
-            <div class="nav-column">
+            <div class="nav-column enter nav-enter" style={`--i: ${navStep}`}>
               <SectionNav sections={sections} />
             </div>
           )
@@ -262,6 +272,46 @@ const sections = navSections(entry.body ?? '');
 </BaseLayout>
 
 <style>
+  /*
+   * Entrance, as on the Framer site: each part fades in --i steps after
+   * the first (0.2s). The hero also rises 150px and the nav fades faster.
+   * "backwards" holds the start state only until each part's turn.
+   */
+  @media (prefers-reduced-motion: no-preference) {
+    .enter {
+      animation: cs-enter var(--dur-cs-enter) var(--ease-spring) backwards;
+      animation-delay: calc((var(--i) + 1) * var(--cs-enter-stagger));
+    }
+
+    .title-block > :global(.cta) {
+      --i: var(--cta-i);
+      animation: cs-enter-rise var(--dur-cs-enter-fast) var(--ease-spring) backwards;
+      animation-delay: calc((var(--i) + 1) * var(--cs-enter-stagger));
+    }
+
+    .enter.rise {
+      animation-name: cs-enter-rise;
+      animation-duration: var(--dur-cs-enter-fast);
+    }
+
+    .enter.nav-enter {
+      animation-duration: var(--dur-cs-enter-fast);
+    }
+  }
+
+  @keyframes cs-enter {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes cs-enter-rise {
+    from {
+      opacity: 0;
+      transform: translateY(var(--cs-enter-rise));
+    }
+  }
+
   /* clip, not hidden, so the section nav can still stick */
   .cs-page {
     display: flex;
