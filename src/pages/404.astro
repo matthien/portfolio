@@ -1,0 +1,42 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Page not found" description="This page doesn't exist.">
+  <div class="not-found">
+    <div class="prose">
+      <h1 class="t-title mono heading">Page not found</h1>
+      <p class="t-body muted mono">This page doesn't exist or has moved.</p>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  /* The message sits in the middle of the content area, both ways */
+  .not-found {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    /* The screen less the page's top and bottom padding */
+    min-height: calc(100svh - 2 * var(--space-6));
+  }
+
+  .mono {
+    font-family: var(--font-mono);
+  }
+
+  .heading {
+    font-weight: var(--weight-semibold);
+  }
+
+  @media (width < 900px) {
+    .not-found {
+      /* The screen less the page padding, the name and the gap under it */
+      min-height: calc(
+        100svh - 2 * var(--space-4) - var(--size-mobile-header) * var(--leading) - var(--space-7)
+      );
+    }
+  }
+</style>

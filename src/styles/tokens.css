@@ -16,6 +16,7 @@
   --leading: 1.5;
   --weight-regular: 400;
   --weight-medium: 500;
+  --weight-semibold: 600;
 
   /* Type, desktop (900px and up) */
   --size-name: 1.25rem;

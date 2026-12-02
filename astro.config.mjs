@@ -20,6 +20,8 @@ export default defineConfig({
     // Case studies lived at the top level on the old site.
     '/rocket-pro-notifications': '/work/rocket-pro-notifications',
     '/rocket-pro-navigate': '/work/rocket-pro-navigate',
+    '/classpass-design-system': '/work/classpass-design-system',
+    '/genius': '/work/genius',
   },
 
   // Code in case studies is plain white on black, as on Framer

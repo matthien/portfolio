@@ -35,7 +35,7 @@ const {
   bare = false,
 } = Astro.props;
 
-const pageTitle = fullTitle ?? `${site.name} — ${title ?? 'Portfolio'}`;
+const pageTitle = fullTitle ?? `${site.name} — ${title ?? 'Product Designer'}`;
 const pathname = Astro.url.pathname;
 const canonical = new URL(pathname, Astro.site ?? site.url).href;
 ---
@@ -80,7 +80,7 @@ const canonical = new URL(pathname, Astro.site ?? site.url).href;
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Geist:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Geist+Mono:wght@400;500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Geist:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Geist+Mono:wght@400;500;600&display=swap"
     />
   </head>
   <body>
