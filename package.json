@@ -18,6 +18,7 @@
     "@astrojs/react": "^7.1.9",
     "@keystatic/astro": "^6.0.0",
     "@keystatic/core": "^0.6.10",
+    "@vercel/analytics": "^2.0.1",
     "astro": "^7.4.13",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
