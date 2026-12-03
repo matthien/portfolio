@@ -106,6 +106,8 @@ const navStep = heroStep + 1;
   title={data.title}
   fullTitle={data.pageTitle}
   description={`${data.heading ?? data.title}, a case study by Matthew Thien.`}
+  image={data.cover}
+  imageCrop={data.shareCrop}
   bare
 >
   <MobileMenu pathname={Astro.url.pathname} always />

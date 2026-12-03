@@ -2,6 +2,9 @@
 import '../styles/tokens.css';
 import '../styles/global.css';
 import { ClientRouter } from 'astro:transitions';
+import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import defaultShareImage from '../assets/og/default.png';
 import { site } from '../lib/site';
 import Bio from '../components/Bio.astro';import MobileMenu from '../components/MobileMenu.astro';
 import Sidebar from '../components/Sidebar.astro';
@@ -22,6 +25,13 @@ interface Props {
   theme?: 'light' | 'mat';
   /** No sidebar, mobile header or menu: the page draws its own (case studies). */
   bare?: boolean;
+  /**
+   * The picture shown when the page is shared (LinkedIn, iMessage, Slack...).
+   * Cropped to 1200x630. Defaults to a screenshot of the Home page, src/assets/og/default.png.
+   */
+  image?: ImageMetadata;
+  /** Which part of `image` the crop keeps. Defaults to the center. */
+  imageCrop?: 'top';
 }
 
 const {
@@ -33,11 +43,18 @@ const {
   fullBleed = false,
   theme = 'light',
   bare = false,
+  image = defaultShareImage,
+  imageCrop,
 } = Astro.props;
 
 const pageTitle = fullTitle ?? `${site.name} — ${title ?? 'Product Designer'}`;
 const pathname = Astro.url.pathname;
 const canonical = new URL(pathname, Astro.site ?? site.url).href;
+
+/* Share image: 1200x630 (the size every platform expects), as a JPEG, which
+   every platform reads (some still skip WebP). */
+const share = await getImage({ src: image, width: 1200, height: 630, fit: 'cover', position: imageCrop ?? 'center', format: 'jpg', quality: 85 });
+const shareUrl = new URL(share.src, Astro.site ?? site.url).href;
 ---
 
 <!doctype html>
@@ -72,7 +89,12 @@ const canonical = new URL(pathname, Astro.site ?? site.url).href;
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:locale" content="en_US" />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content={shareUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={pageTitle} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={shareUrl} />
     <meta name="twitter:title" content={pageTitle} />
     <meta name="twitter:description" content={description} />
 

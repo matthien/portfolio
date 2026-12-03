@@ -34,6 +34,8 @@ const work = defineCollection({
        * hovered. Path relative to src/assets, e.g. "home/videos/thoughtscape.mp4".
        */
       hoverVideo: z.string().optional(),
+      /** Keep the top of the cover, not the center, when it is cropped for link previews. */
+      shareCrop: z.enum(['top']).optional(),
       /** Alt text for the cover, when the case study page shows it as its hero. */
       coverAlt: z.string().optional(),
       /** The case study page's own headline. Defaults to `title`, which the homepage card uses. */

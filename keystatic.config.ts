@@ -299,6 +299,15 @@ export default config({
         cover: optText('Cover image', 'Relative to this file, e.g. ../../assets/home/images/genius.png'),
         coverAlt: optText('Cover alt text'),
         hoverVideo: optText('Hover video', 'Path inside src/assets, e.g. home/videos/genius.mp4'),
+        shareCrop: fields.select({
+          label: 'Share image crop',
+          description: 'Which part of the cover to keep when it is cropped to 1200x630 for link previews.',
+          options: [
+            { label: 'Center (default)', value: '' },
+            { label: 'Top', value: 'top' },
+          ],
+          defaultValue: '',
+        }),
         link: fields.url({ label: 'External link', description: 'Only for work written up elsewhere. Disables the case study page.' }),
 
         // Meta row
