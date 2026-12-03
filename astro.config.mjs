@@ -12,7 +12,7 @@ const isDev = argv.includes('dev');
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://matthewthien.com',
+  site: 'https://www.matthewthien.com',
 
   redirects: {
     // The Contact page was replaced by the contact links in the sidebar and menu.

@@ -1,6 +1,6 @@
 export const site = {
   name: 'Matthew Thien',
-  url: 'https://matthewthien.com',
+  url: 'https://www.matthewthien.com',
   footer: 'Matthew Thien © 2026',
   /**
    * Thoughtscape's mini mat (no ruler or search), embedded on /thoughtscape.
