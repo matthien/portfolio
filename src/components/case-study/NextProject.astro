@@ -89,18 +89,25 @@ const vars =
     object-fit: contain;
   }
 
-  /* One line, as on Framer, even where it runs past a phone's edge */
+  /* One line where it fits; on narrow phones the chips wrap below instead of
+     running past the card's edge. Each chip's own text stays on one line. */
   .details {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 16px;
-    white-space: nowrap;
+    gap: 8px 16px;
   }
 
   /* Chips 8px apart, 16px after the client */
   .chips {
     display: flex;
+    flex-wrap: wrap;
     gap: 8px;
+  }
+
+  .client,
+  .chip {
+    white-space: nowrap;
   }
 
   .client {

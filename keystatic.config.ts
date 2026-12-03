@@ -184,7 +184,8 @@ const components = {
       above: optInt('Space above (px)'),
       titleMin: optInt('Min title height (px)'),
       stackMax: optInt('Stack below this width (px)'),
-      stack: fields.checkbox({ label: 'Stack' }),
+      // Checked by default, as the component stacks unless told not to
+      stack: fields.checkbox({ label: 'Stack on phones', defaultValue: true }),
       muted: fields.checkbox({ label: 'Grey body text' }),
       outline: fields.checkbox({ label: 'Outlined' }),
       top: fields.checkbox({ label: 'Align to top' }),
