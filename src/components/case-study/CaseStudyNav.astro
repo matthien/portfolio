@@ -10,7 +10,7 @@ import { nav } from '../../lib/site';
   <a class="link" href="/">MT</a>
   <ul class="links" role="list">
     {
-      nav.map((item) => (
+      nav.filter((item) => !item.sub).map((item) => (
         <li>
           <a class="link" href={item.href}>
             {item.label}

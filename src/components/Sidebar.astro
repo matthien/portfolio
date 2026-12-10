@@ -27,12 +27,13 @@ const { pathname, theme } = Astro.props;
 </aside>
 
 <script>
-  import { isActive } from '../lib/site';
+  import { isActive, isCurrent, isSubOpen } from '../lib/site';
 
   /*
    * The sidebar is kept across navigations rather than re-rendered, so after
    * each one its current-page link (dash and aria-current) and its theme are
-   * updated here to match the new page.
+   * updated here to match the new page, and Thoughtscape's subpage links
+ * shown or hidden.
    *
    * The theme is switched only once the sidebar is back on the page. Astro
    * moves it into the new page, and a CSS transition can't start on an
@@ -46,10 +47,22 @@ const { pathname, theme } = Astro.props;
     if (!sidebar) return;
 
     sidebar.querySelectorAll<HTMLAnchorElement>('.nav-link').forEach((link) => {
-      const active = isActive(link.getAttribute('href') ?? '', location.pathname);
-      link.classList.toggle('active', active);
-      if (active) link.setAttribute('aria-current', 'page');
+      const href = link.getAttribute('href') ?? '';
+      link.classList.toggle('active', isActive(href, location.pathname));
+      if (isCurrent(href, location.pathname)) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
+    });
+
+    // Subpage links (Thoughtscape's Design System) open and close with their section.
+    sidebar.querySelectorAll<HTMLElement>('[data-sub]').forEach((item) => {
+      const open = isSubOpen(item.dataset.sub ?? '', location.pathname);
+      if (item.classList.contains('open') === open) return;
+      // Settle its current state first (as with the theme below), or the
+      // drawer jumps open instead of sliding.
+      void getComputedStyle(item).gridTemplateRows;
+      void getComputedStyle(item.querySelector('.nav-link')!).transform;
+      item.classList.toggle('open', open);
+      item.inert = !open;
     });
 
     const theme = document.documentElement.dataset.theme ?? 'light';

@@ -1,0 +1,1250 @@
+---
+/*
+ * Thoughtscape's design system: its colors, type, spacing and components,
+ * laid out on the mat. Built from artboard "A — On the mat" of the
+ * Thoughtscape UI kit canvas. Uses the "mat" theme, like /thoughtscape.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const primitives = [
+  { name: 'gray-100', hex: '#FFFFFF' },
+  { name: 'gray-200', hex: '#A5A5A5' },
+  { name: 'gray-300', hex: '#737378' },
+  { name: 'gray-400', hex: '#4A4A4C' },
+  { name: 'gray-500', hex: '#2B2B2E' },
+  { name: 'gray-600', hex: '#222224' },
+  { name: 'gray-700', hex: '#19191B' },
+  { name: 'gray-800', hex: '#0B0B0C' },
+  { name: 'chartreuse', hex: '#E0EA5E', accent: true },
+  { name: 'red', hex: '#FF5A52', accent: true },
+];
+
+/** Primitive name → hex, for the semantic tokens below. */
+const hex = Object.fromEntries(primitives.map((p) => [p.name, p.hex]));
+
+/**
+ * Thoughtscape's 28 semantic colors, grouped and named as in its
+ * globals.css (and Figma). Each points at a primitive, some at an opacity.
+ * Text is shown as text; every other token as a box whose popover names its
+ * primitive (and opacity).
+ */
+type Semantic = { name: string; primitive: string; opacity?: string };
+const textTokens: Semantic[] = [
+  { name: 'text-primary', primitive: 'gray-100' },
+  { name: 'text-secondary', primitive: 'gray-200' },
+  { name: 'text-tertiary', primitive: 'gray-300' },
+  { name: 'text-error', primitive: 'red' },
+  { name: 'text-chartreuse', primitive: 'chartreuse' },
+];
+const semanticGroups: { label: string; tokens: Semantic[] }[] = [
+  {
+    label: 'MAT & GRID',
+    tokens: [
+      { name: 'mat', primitive: 'gray-700' },
+      { name: 'grid-minor', primitive: 'gray-600' },
+      { name: 'grid-major', primitive: 'gray-500' },
+    ],
+  },
+  {
+    label: 'SURFACES',
+    tokens: [
+      { name: 'surface-overlay', primitive: 'gray-500' },
+      { name: 'surface-active', primitive: 'gray-600' },
+      { name: 'surface-plate', primitive: 'gray-800', opacity: '90%' },
+      { name: 'surface-popover', primitive: 'gray-500', opacity: '95%' },
+    ],
+  },
+  {
+    label: 'BUTTON',
+    tokens: [
+      { name: 'button-background', primitive: 'gray-500' },
+      { name: 'button-background-hovered', primitive: 'gray-400' },
+    ],
+  },
+  {
+    label: 'STARS',
+    tokens: [
+      { name: 'star-filled', primitive: 'chartreuse' },
+      { name: 'star-unfilled', primitive: 'gray-400' },
+      { name: 'star-hovered', primitive: 'chartreuse', opacity: '50%' },
+    ],
+  },
+  { label: 'BADGE', tokens: [{ name: 'badge-background', primitive: 'gray-100' }] },
+  {
+    label: 'HIGHLIGHTS',
+    tokens: [
+      { name: 'highlight', primitive: 'chartreuse' },
+      { name: 'highlight-background', primitive: 'chartreuse', opacity: '22%' },
+    ],
+  },
+  {
+    label: 'BORDERS',
+    tokens: [
+      { name: 'border-light', primitive: 'gray-500' },
+      { name: 'border-strong', primitive: 'gray-400' },
+    ],
+  },
+  { label: 'BLUR-BACKDROPS', tokens: [{ name: 'blur-backdrops', primitive: 'gray-800', opacity: '70%' }] },
+  {
+    label: 'ICON',
+    tokens: [
+      { name: 'icon', primitive: 'gray-200' },
+      { name: 'icon-hovered', primitive: 'gray-100' },
+    ],
+  },
+  {
+    label: 'PILL',
+    tokens: [
+      { name: 'pill', primitive: 'gray-600' },
+      { name: 'pill-selected', primitive: 'chartreuse' },
+    ],
+  },
+];
+
+/** A token's color: its primitive, mixed with transparent for an opacity. */
+const colorOf = (t: Semantic) =>
+  t.opacity ? `color-mix(in srgb, ${hex[t.primitive]} ${t.opacity}, transparent)` : hex[t.primitive];
+
+const typeScale = [
+  { name: '14-semibold', size: 14, line: 20, weight: 600, sample: "matt's thoughtscape" },
+  { name: '14-regular', size: 14, line: 20, sample: "couldn't stop thinking about the last five minutes" },
+  { name: '12-semibold', size: 12, line: 16, weight: 600, sample: 'spoilers ahead' },
+  { name: '12-regular', size: 12, line: 16, sample: 'Directed by Sean Baker' },
+  { name: '11-semibold', size: 11, line: 16, weight: 600, sample: 'recently read' },
+  { name: '11-regular', size: 11, line: 16, sample: 'nothing matches that' },
+  { name: '11-caps', size: 11, line: 16, caps: true, sample: 'ADMIN MODE' },
+  { name: '10-regular', size: 10, line: 12, sample: 'film · Sean Baker' },
+  { name: '10-caps', size: 10, line: 12, caps: true, muted: true, sample: 'MIN. RATING' },
+];
+
+const spacing = [2, 4, 8, 12, 16, 24];
+/** The popover lists each corner, like Figma's radius field (top-left, top-right, bottom-right, bottom-left). */
+const radii = [
+  { name: 'radius-2', px: 2 },
+  { name: 'radius-4', px: 4 },
+  { name: 'radius-8', px: 8 },
+  { name: 'radius-full', px: 999 },
+];
+const sizes = [
+  { name: 'control-height-sm', height: '24px', radius: true },
+  { name: 'control-height-md', height: '32px', radius: true },
+  { name: 'border-width-1', height: '1px' },
+  { name: 'border-width-2', height: '2px' },
+];
+---
+
+<BaseLayout
+  title="Thoughtscape Design System"
+  description="The design system for Thoughtscape, by Matthew Thien."
+  theme="mat"
+  compactMobileTop
+>
+  <!-- Roboto Mono, Thoughtscape's typeface. Only the Thoughtscape pages need it. -->
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;600&display=swap"
+  />
+
+  <div class="ds">
+    <!--
+      Entrance: the site's shared .appear animation (global.css), as on the
+      homepage cards and About photos. --i is each block's place in reading
+      order; the color chips and semantic strips step through one by one.
+    -->
+    <header class="head appear" style="--i: 0">
+      <div class="title">
+        <h1 class="t14 semibold">matt's thoughtscape</h1>
+        <p class="t14 secondary">design system</p>
+      </div>
+    </header>
+
+    <section class="section">
+      <h2 class="heading appear" style="--i: 1">PRIMITIVES</h2>
+      <div class="primitives">
+        <div class="group">
+          <h3 class="label appear" style="--i: 1">COLOR</h3>
+          <!-- Grays on one row, the two accents on their own row below -->
+          <div class="swatch-rows">
+            {
+              [primitives.filter((p) => !p.accent), primitives.filter((p) => p.accent)].map((row, rowIndex) => (
+                <ul class="swatches" role="list">
+                  {row.map((p, index) => (
+                    <li class="swatch appear" style={`--i: ${2 + rowIndex + index}`}>
+                      <span class="chip" style={`background: ${p.hex}`} />
+                      <span class="t10">{p.name}</span>
+                      <span class="t10 secondary">{p.hex}</span>
+                    </li>
+                  ))}
+                </ul>
+              ))
+            }
+          </div>
+        </div>
+        <div class="group appear" style="--i: 4">
+          <h3 class="label">TYPOGRAPHY</h3>
+          <div class="font">
+            <span class="specimen" aria-hidden="true">Aa</span>
+            <div class="swatch">
+              <span class="t10">font-family</span>
+              <span class="t10 secondary">Roboto Mono</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 class="heading appear" style="--i: 3">SEMANTICS</h2>
+      <!--
+        One strip per group: the group's name in the first column, its colors
+        as touching tiles from the second, each named underneath.
+      -->
+      <div class="strips">
+        {
+          semanticGroups.map((group, index) => (
+            <div class="strip appear" style={`--i: ${4 + index}`}>
+              <h3 class="label strip-label">{group.label}</h3>
+              <ul class="tiles" role="list">
+                {group.tokens.map((t) => (
+                  <li class="tile">
+                    <span class="tip-anchor">
+                      {/* Focusable, so the popover also opens from the keyboard or a tap */}
+                      <span
+                        class="bar"
+                        style={`background: ${colorOf(t)}`}
+                        tabindex="0"
+                        role="img"
+                        aria-label={`${t.name} color`}
+                        aria-describedby={`tip-${t.name}`}
+                      />
+                      <span class="tip t12" id={`tip-${t.name}`} role="tooltip">
+                        {t.primitive}
+                        {t.opacity && <span class="secondary"> · {t.opacity}</span>}
+                      </span>
+                    </span>
+                    <span class="t10 secondary">{t.name}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <!-- Text colors beside the type scale -->
+    <section class="section text-and-type appear" style="--i: 5">
+      <div class="group text-group">
+        <h2 class="label">TEXT</h2>
+        {textTokens.map((t) => <p class="t12" style={`color: ${colorOf(t)}`}>{t.name}</p>)}
+        <p class="t12 inverse">text-inverse</p>
+      </div>
+      <div class="group type-group">
+        <h2 class="label">TYPE</h2>
+        <dl class="type">
+          {
+            typeScale.map((t) => (
+              <div class="type-row">
+                <dt class="t10 secondary type-name">{t.name}</dt>
+                <dd
+                  class:list={{ caps: t.caps, secondary: t.muted }}
+                  style={`font-size: ${t.size}px; line-height: ${t.line}px; font-weight: ${t.weight ?? 400}`}
+                >
+                  {t.sample}
+                </dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+    </section>
+
+    <section class="section columns scales appear" style="--i: 6">
+      <div class="group">
+        <h2 class="label">SPACING</h2>
+        {
+          spacing.map((s) => (
+            <p class="mark">
+              {/* The whole 24px box is the hover target, not just the thin bar */}
+              <span class="tip-anchor space-box">
+                <span
+                  class="space-target"
+                  tabindex="0"
+                  role="img"
+                  aria-label={`space-${s}`}
+                  aria-describedby={`tip-space-${s}`}
+                >
+                  <span class="space" style={`width: ${s}px`} />
+                </span>
+                <span class="tip t12" id={`tip-space-${s}`} role="tooltip">{s}px</span>
+              </span>
+              <span class="t10 secondary mark-name">space-{s}</span>
+            </p>
+          ))
+        }
+      </div>
+      <div class="group">
+        <h2 class="label">RADIUS</h2>
+        {
+          radii.map((r) => (
+            <p class="mark">
+              <span class="tip-anchor">
+                <span
+                  class="radius"
+                  style={`border-radius: ${r.px}px`}
+                  tabindex="0"
+                  role="img"
+                  aria-label={r.name}
+                  aria-describedby={`tip-${r.name}`}
+                />
+                <span class="tip t12" id={`tip-${r.name}`} role="tooltip">{Array(4).fill(r.px).join(',')}</span>
+              </span>
+              <span class="t10 secondary mark-name">{r.name}</span>
+            </p>
+          ))
+        }
+      </div>
+      <div class="group">
+        <h2 class="label">SIZE</h2>
+        {
+          sizes.map((s) => (
+            <p class="mark">
+              {/* The whole row-tall box is the hover target, so the 1px and 2px lines are easy to hover */}
+              <span class="tip-anchor">
+                <span
+                  class="size-target"
+                  tabindex="0"
+                  role="img"
+                  aria-label={s.name}
+                  aria-describedby={`tip-${s.name}`}
+                >
+                  <span class:list={['size', { rounded: s.radius }]} style={`height: ${s.height}`} />
+                </span>
+                <span class="tip t12" id={`tip-${s.name}`} role="tooltip">{s.height}</span>
+              </span>
+              <span class="t10 secondary mark-name">{s.name}</span>
+            </p>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="section components appear" style="--i: 7">
+      <h2 class="label">COMPONENTS</h2>
+
+      <div class="columns">
+        <figure class="component">
+          <div class="inline">
+            <button type="button" class="button">reset view</button>
+            <button type="button" class="button hovered">hovered</button>
+            <button type="button" class="button icon" aria-label="Previous">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M10 3 5 8l5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path>
+              </svg>
+            </button>
+          </div>
+          <figcaption class="caption">BUTTON · ICONBUTTON</figcaption>
+        </figure>
+
+        <figure class="component">
+          <div class="inline tight">
+            <button type="button" class="pill selected">all</button>
+            <button type="button" class="pill">films</button>
+            <button type="button" class="pill">books</button>
+            <button type="button" class="pill square">clear filters</button>
+          </div>
+          <figcaption class="caption">FILTERPILL</figcaption>
+        </figure>
+
+        <!-- Two small components share a column, so the cards fill the next row -->
+        <div class="stack">
+          <figure class="component">
+            <label for="ds-search" class="visually-hidden">Search titles</label>
+            <input id="ds-search" class="field" type="text" placeholder="search titles" />
+            <figcaption class="caption">TEXTFIELD</figcaption>
+          </figure>
+
+          <figure class="component">
+            <div class="inline wide">
+              <span class="plate">ADMIN MODE</span>
+              <span class="t12 inverse">NEW</span>
+              <span class="t12">press <span class="key">/</span></span>
+            </div>
+            <figcaption class="caption">STATUSPLATE · BADGE · KEYBOX</figcaption>
+          </figure>
+        </div>
+        <figure class="component">
+          <div class="panel">
+            <p class="t14 secondary panel-row">search titles</p>
+            <p class="panel-row split">
+              <span class="label">MIN. RATING</span>
+              <span class="stars" role="img" aria-label="4 out of 5 stars">★★★★<span class="off">★</span></span>
+            </p>
+            <p class="t10 tertiary panel-row">↑↓ move · ↵ open · esc close</p>
+          </div>
+          <figcaption class="caption">PANEL</figcaption>
+        </figure>
+
+        <figure class="component">
+          <div class="card-pair">
+            <div class="poster film">
+              <span class="cover-title">ANORA</span>
+            </div>
+            <div class="popover t12">
+              <span>Anora</span>
+              <span class="secondary">Directed by Sean Baker</span>
+            </div>
+          </div>
+          <figcaption class="caption">CARD · HOVERPOPOVER</figcaption>
+        </figure>
+
+        <figure class="component">
+          <div class="book-wrap">
+            <div class="book">
+              <div class="book-under"></div>
+              <div class="book-cover">
+                <span class="cover-title">THE SECRET HISTORY</span>
+              </div>
+              <svg class="curl" viewBox="0 0 100 100" aria-hidden="true">
+                <defs>
+                  <linearGradient id="ds-curl" x1="1" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#f5f0e4"></stop>
+                    <stop offset="55%" stop-color="#cfc6b0"></stop>
+                    <stop offset="100%" stop-color="#a89c85"></stop>
+                  </linearGradient>
+                </defs>
+                <path d="M 0 100 L 100 0 Q 42 8 22 22 Q 8 42 0 100 Z" fill="url(#ds-curl)"></path>
+              </svg>
+            </div>
+            <p class="book-stars" role="img" aria-label="5 out of 5 stars">★★★★★</p>
+          </div>
+          <figcaption class="caption">CARD · BOOK WITH PAGE CURL</figcaption>
+        </figure>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  /*
+   * Popovers open to the right of their box. Just before one opens (hover or
+   * focus), check whether it would run past the right edge of the page area;
+   * if so it opens under the box instead (.tip-below). Delegated, so it
+   * covers every popover on the page and survives client-side navigation.
+   */
+  function placeTip(anchor: HTMLElement) {
+    const tip = anchor.querySelector<HTMLElement>('.tip');
+    const area = anchor.closest<HTMLElement>('.main');
+    if (!tip || !area) return;
+    const gap = 12;
+    const wouldEnd = anchor.getBoundingClientRect().right + gap + tip.offsetWidth;
+    const edge = Math.min(area.getBoundingClientRect().right, document.documentElement.clientWidth);
+    anchor.classList.toggle('tip-below', wouldEnd > edge);
+  }
+
+  const onEnter = (event: Event) => {
+    const anchor = (event.target as Element | null)?.closest?.<HTMLElement>('.ds .tip-anchor');
+    if (anchor) placeTip(anchor);
+  };
+
+  // Registered once for the whole site visit; document outlives page swaps.
+  if (!('tipPlacement' in document.documentElement.dataset)) {
+    document.documentElement.dataset.tipPlacement = '';
+    document.addEventListener('pointerover', onEnter);
+    document.addEventListener('focusin', onEnter);
+  }
+</script>
+
+
+<style>
+  /*
+   * Thoughtscape's mat grid behind the page area (not the sidebar): the same
+   * 200px tile as GRID_TILE_URL in Thoughtscape's src/lib/mat.ts, major lines
+   * 1.5px (grid-major), minor every 40px at 1px (grid-minor). An image rather
+   * than CSS gradients, which draw thin lines unevenly. Keep in step with
+   * mat.ts.
+   */
+  :global(.main:has(> .ds)) {
+    background-color: var(--thoughtscape-mat);
+    background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22200%22%3E%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%221.5%22%20height%3D%22200%22%20fill%3D%22%232b2b2e%22%2F%3E%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22200%22%20height%3D%221.5%22%20fill%3D%22%232b2b2e%22%2F%3E%3Crect%20x%3D%2240%22%20y%3D%220%22%20width%3D%221%22%20height%3D%22200%22%20fill%3D%22%23222224%22%2F%3E%3Crect%20x%3D%220%22%20y%3D%2240%22%20width%3D%22200%22%20height%3D%221%22%20fill%3D%22%23222224%22%2F%3E%3Crect%20x%3D%2280%22%20y%3D%220%22%20width%3D%221%22%20height%3D%22200%22%20fill%3D%22%23222224%22%2F%3E%3Crect%20x%3D%220%22%20y%3D%2280%22%20width%3D%22200%22%20height%3D%221%22%20fill%3D%22%23222224%22%2F%3E%3Crect%20x%3D%22120%22%20y%3D%220%22%20width%3D%221%22%20height%3D%22200%22%20fill%3D%22%23222224%22%2F%3E%3Crect%20x%3D%220%22%20y%3D%22120%22%20width%3D%22200%22%20height%3D%221%22%20fill%3D%22%23222224%22%2F%3E%3Crect%20x%3D%22160%22%20y%3D%220%22%20width%3D%221%22%20height%3D%22200%22%20fill%3D%22%23222224%22%2F%3E%3Crect%20x%3D%220%22%20y%3D%22160%22%20width%3D%22200%22%20height%3D%221%22%20fill%3D%22%23222224%22%2F%3E%3C%2Fsvg%3E");
+    background-repeat: repeat;
+    background-size: 200px 200px;
+    /* Half a tile in, so no major line runs along the top or sidebar edge
+       and reads as a border */
+    background-position: 100px 100px;
+    /*
+     * The popovers sit beside their boxes and are only hidden, so near the
+     * right edge they'd make the page wider than the window and add a
+     * horizontal scroll bar. Clip, not hidden, so nothing becomes a scroll
+     * container and vertical scrolling is untouched.
+     */
+    overflow-x: clip;
+  }
+
+  /*
+   * Phones: the page area has no padding of its own (the page's 16px gutter
+   * is outside it), so the clip above would cut the outlines, glows and
+   * focus rings of the leftmost boxes. Stretch it to the screen edges and
+   * put the gutter back inside, so it clips at the screen edge instead (and
+   * the grid runs edge to edge, as on Thoughtscape).
+   */
+  @media (width < 900px) {
+    :global(.main:has(> .ds)) {
+      margin-inline: calc(-1 * var(--space-3));
+      padding-inline: var(--space-3);
+    }
+  }
+
+  .ds {
+    --ts-white: #ffffff;
+    --ts-secondary: #a5a5a5;
+    --ts-tertiary: #737378;
+    --ts-border-strong: #4a4a4c;
+    --ts-overlay: #2b2b2e;
+    --ts-active: #222224;
+    --ts-mat: #19191b;
+    --ts-plate: rgba(11, 11, 12, 0.9);
+    --ts-popover: rgba(43, 43, 46, 0.95);
+    --ts-chartreuse: #e0ea5e;
+    --ts-shadow: 0 6px 16px rgba(0, 0, 0, 0.55), 0 2px 3px rgba(0, 0, 0, 0.45);
+    --ts-caps: 0.16em;
+
+    /*
+     * Layout rhythm, so every gap on the page is one of these. Steps from
+     * Thoughtscape's spacing scale, plus two larger ones for whole sections.
+     */
+    --gap-section: 64px; /* between sections */
+    --gap-columns: 48px; /* between columns or items side by side */
+    --gap-heading: 16px; /* section heading to its content */
+    --gap-label: 12px; /* small label to what it names */
+    --gap-item: 8px; /* between items in a list */
+    --row: 48px; /* one row in a list of tokens */
+    --row-text: 24px; /* one row in the text and type lists (fits the 20px line) */
+    --column: 280px; /* one column of the page's column grid */
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-section);
+    max-width: 1120px;
+    padding-bottom: var(--space-9);
+    color: var(--ts-white);
+    font-family: 'Roboto Mono', ui-monospace, Menlo, monospace;
+    letter-spacing: -0.02em;
+  }
+
+  /* Browser margins off. Margins only, so the padding the rules below set
+     isn't overridden. */
+  .ds :where(h1, h2, h3, p, dl, dd, figure, ul) {
+    margin: 0;
+  }
+
+  /* Type */
+  .t14 { font-size: 14px; line-height: 20px; }
+  .t12 { font-size: 12px; line-height: 16px; }
+  .t10 { font-size: 10px; line-height: 12px; }
+  .semibold { font-weight: 600; }
+  .secondary { color: var(--ts-secondary); }
+  .tertiary { color: var(--ts-tertiary); }
+  .caps { letter-spacing: var(--ts-caps); }
+
+  .label,
+  .caption {
+    font-size: 10px;
+    font-weight: 400;
+    line-height: 12px;
+    letter-spacing: var(--ts-caps);
+    color: var(--ts-secondary);
+  }
+
+  /* Component names, gray-200 */
+  .caption {
+    color: var(--ts-secondary);
+  }
+
+  /* Labels used as headings (TEXT, SURFACES, SPACING...) are gray-100 */
+  :is(h2, h3).label {
+    color: var(--ts-white);
+  }
+
+  /* PRIMITIVES and SEMANTICS, with a gray-100 divider under each */
+  .heading {
+    padding-bottom: var(--gap-item);
+    border-bottom: 1px solid var(--ts-white);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 20px;
+    letter-spacing: -0.28px;
+  }
+
+  .inverse {
+    align-self: flex-start;
+    padding: 0 4px;
+    border-radius: 4px;
+    background: var(--ts-white);
+    color: var(--ts-mat);
+  }
+
+  .plate {
+    padding: 8px 16px;
+    border-radius: 4px;
+    background: var(--ts-plate);
+    color: var(--ts-chartreuse);
+    font-size: 11px;
+    line-height: 16px;
+    letter-spacing: var(--ts-caps);
+  }
+
+  /* Layout */
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-4);
+  }
+
+  .title {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .swatch {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-item);
+  }
+
+  .section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-heading);
+  }
+
+  .swatch-rows {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .swatches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4) var(--gap-item);
+    padding: 0;
+    list-style: none;
+  }
+
+  .primitives {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-columns);
+  }
+
+  .primitives .group > .label {
+    margin-bottom: calc(var(--gap-heading) - var(--gap-item));
+  }
+
+  .font {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--gap-heading);
+  }
+
+  /* The typeface itself, at the size of a color chip */
+  .specimen {
+    font-size: 64px;
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
+
+  /*
+   * Marks and lines: a popover to the right of each box naming its primitive
+   * (and opacity). Placed and animated like Thoughtscape's card popover
+   * (12px right of the card, slides in 6px), over the row's label. Opens on
+   * hover, and on focus for keyboard and touch.
+   */
+  .tip-anchor {
+    position: relative;
+    display: flex;
+  }
+
+  .tip {
+    --tip-dur: 180ms;
+    position: absolute;
+    top: 50%;
+    left: calc(100% + var(--gap-label));
+    z-index: 1;
+    padding: 4px;
+    background: var(--ts-popover);
+    white-space: nowrap;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translate(-6px, -50%);
+    transition:
+      opacity var(--tip-dur) var(--ease),
+      transform var(--tip-dur) var(--ease),
+      visibility 0s linear var(--tip-dur);
+  }
+
+  /* The popover covers the row's label, which hides so its end can't peek out */
+  .mark-name {
+    transition: opacity var(--tip-dur, 180ms) var(--ease);
+  }
+
+  .tip-anchor:has(:is(.bar, .space-target, .radius, .size-target):focus) + .mark-name {
+    opacity: 0;
+  }
+
+  @media (hover: hover) {
+    .tip-anchor:hover + .mark-name {
+      opacity: 0;
+    }
+  }
+
+  :is(.bar, .space-target, .radius, .size-target):focus + .tip {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(0, -50%);
+    transition:
+      opacity var(--tip-dur) var(--ease),
+      transform var(--tip-dur) var(--ease);
+  }
+
+  @media (hover: hover) {
+    .tip-anchor:hover .tip {
+      opacity: 1;
+      visibility: visible;
+      transform: translate(0, -50%);
+      transition:
+        opacity var(--tip-dur) var(--ease),
+        transform var(--tip-dur) var(--ease);
+    }
+  }
+
+  /*
+   * Near the right edge (set by the script): under the box instead, sliding
+   * down 6px as it opens, and the row's label stays visible.
+   */
+  .tip-anchor.tip-below .tip {
+    top: calc(100% + var(--gap-item));
+    left: 0;
+    transform: translate(0, -6px);
+  }
+
+  .tip-anchor.tip-below :is(.bar, .space-target, .radius, .size-target):focus + .tip {
+    transform: none;
+  }
+
+  .tip-anchor.tip-below:has(:is(.bar, .space-target, .radius, .size-target):focus) + .mark-name {
+    opacity: 1;
+  }
+
+  @media (hover: hover) {
+    .tip-anchor.tip-below:hover .tip {
+      transform: none;
+    }
+
+    .tip-anchor.tip-below:hover + .mark-name {
+      opacity: 1;
+    }
+  }
+
+  /* Sized so the eight grays still fit on one row at full width */
+  .chip {
+    width: 120px;
+    height: 120px;
+    transition: box-shadow var(--dur-hover) var(--ease);
+  }
+
+  /*
+   * Hovering a color (or a marks and lines box) gives it a soft white glow, so the darkest grays (which
+   * are close to the mat itself) show their edges.
+   */
+  @media (hover: hover) {
+    .swatch:hover .chip,
+    .tip-anchor:hover .bar {
+      box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.25),
+        0 0 24px rgba(255, 255, 255, 0.18);
+    }
+  }
+
+  /*
+   * Phones and tablets: the chips keep a faint outline instead, since there's
+   * no hover. Matched by touch input or by width (up to tablet size), as some
+   * phones still report hover and narrow windows should match too.
+   */
+  @media (hover: none), (pointer: coarse), (width < 1024px) {
+    .chip,
+    .strips .bar {
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .chip,
+    .bar,
+    .tip,
+    .tip-anchor:hover .tip,
+    :is(.bar, .space-target, .radius, .size-target):focus + .tip {
+      transition: none;
+    }
+  }
+
+  /*
+   * The column grid shared by Spacing/Radius/Size and Components,
+   * so their columns are the same width and line up down the page. Fixed
+   * width rather than stretching, so the columns stay close together; as
+   * many across as fit.
+   */
+  .columns {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(0, var(--column)));
+    gap: var(--gap-columns);
+  }
+
+  /*
+   * Semantics: one strip per group, on the page's column grid. The name sits
+   * in the first column, level with the middle of its tiles; the tiles touch,
+   * like a palette bar, and wrap if a group outgrows the row.
+   */
+  .strips {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5); /* 32px between groups */
+  }
+
+  .strip {
+    display: grid;
+    grid-template-columns: var(--column) minmax(0, 1fr);
+    gap: var(--gap-columns);
+    align-items: start;
+  }
+
+  /* .ds so it beats the margin reset */
+  .ds .strip-label {
+    margin-top: calc((var(--row) - 12px) / 2);
+  }
+
+  .tiles {
+    display: flex;
+    flex-wrap: wrap;
+    row-gap: var(--gap-heading);
+    padding: 0;
+    list-style: none;
+  }
+
+  .tile {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-item);
+    /* Wide enough for the longest name (button-background-hovered) on one line */
+    width: 160px;
+    white-space: nowrap;
+  }
+
+  .tile .bar {
+    display: block;
+    width: 100%;
+  }
+
+  .tile .tip-anchor {
+    display: block;
+  }
+
+  /* The hovered tile's glow sits over its neighbours */
+  .tile:hover {
+    position: relative;
+    z-index: 1;
+  }
+
+  .group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-item);
+    min-width: 0;
+  }
+
+  /* The label sits a little further from its list than the rows do from each other */
+  .group > .label {
+    margin-bottom: calc(var(--gap-label) - var(--gap-item));
+  }
+
+  /*
+   * Semantics, spacing and size lists: every row the same height, so the
+   * columns line up row by row whatever each row holds.
+   */
+  .scales .mark {
+    display: flex;
+    align-items: center;
+    min-height: var(--row);
+  }
+
+  .text-group > p {
+    display: flex;
+    align-items: center;
+    min-height: var(--row-text);
+  }
+
+  .text-group > .inverse {
+    display: block;
+    align-self: flex-start;
+    min-height: 0;
+    margin-block: calc((var(--row-text) - 16px) / 2);
+  }
+
+  .mark {
+    gap: var(--gap-label);
+  }
+
+  /* Boxes in the token lists are one row square, like the radius samples */
+  .bar {
+    flex: none;
+    transition: box-shadow var(--dur-hover) var(--ease);
+    width: var(--row);
+    height: var(--row);
+  }
+
+  /* On the page's column grid: TEXT in the first column, TYPE from the second on */
+  .text-and-type {
+    display: grid;
+    grid-template-columns: var(--column) minmax(0, 1fr);
+    gap: var(--gap-columns);
+  }
+
+  /*
+   * The type scale and the TEXT list beside it share short 24px rows, so
+   * they line up row for row. Name and sample share a baseline.
+   */
+  .type {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-item);
+  }
+
+  .type-row {
+    display: grid;
+    grid-template-columns: 120px 1fr;
+    align-items: baseline;
+    align-content: center;
+    gap: var(--space-4);
+    min-height: var(--row-text);
+  }
+
+  /* Its groups have their own headings, so no gap is needed under one */
+  .scales {
+    gap: var(--gap-columns);
+  }
+
+  /* 16px between rows, as between the Semantics strips; label still 12px above */
+  .scales .group {
+    gap: var(--gap-heading);
+  }
+
+  .scales .group > .label {
+    margin-bottom: calc(var(--gap-label) - var(--gap-heading));
+  }
+
+  /* Bars of different widths; the box keeps their labels in line */
+  .space-box {
+    flex: none;
+    width: 24px;
+  }
+
+  .space-target {
+    display: flex;
+    width: 100%;
+  }
+
+  .space {
+    height: var(--row);
+    background: var(--ts-chartreuse);
+  }
+
+  /* One row tall, like the spacing and size rows beside it */
+  .radius {
+    flex: none;
+    width: var(--row);
+    height: var(--row);
+    background: var(--ts-chartreuse);
+  }
+
+  .size-target {
+    display: flex;
+    align-items: center;
+    width: 80px;
+    height: var(--row);
+  }
+
+  .size {
+    width: 80px;
+    background: var(--ts-chartreuse);
+  }
+
+  .size.rounded {
+    border-radius: 4px;
+  }
+
+  /* Components */
+  .components {
+    gap: var(--gap-heading);
+  }
+
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-columns);
+  }
+
+  .component {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-label);
+  }
+
+  .inline {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .inline.tight {
+    gap: 4px;
+  }
+
+  .inline.wide {
+    gap: var(--gap-label);
+  }
+
+  .button,
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    font-family: inherit;
+    letter-spacing: inherit;
+    cursor: pointer;
+  }
+
+  .button {
+    height: 32px;
+    padding: 0 16px;
+    border-radius: 4px;
+    background: var(--ts-overlay);
+    color: var(--ts-white);
+    font-size: 12px;
+    line-height: 16px;
+    transition: background 120ms var(--ease);
+  }
+
+  .button:hover,
+  .button.hovered {
+    background: var(--ts-border-strong);
+  }
+
+  .button.icon {
+    width: 44px;
+    padding: 0;
+    color: var(--ts-secondary);
+  }
+
+  .pill {
+    height: 24px;
+    padding: 0 12px;
+    border-radius: 999px;
+    background: var(--ts-active);
+    color: var(--ts-secondary);
+    font-size: 10px;
+    line-height: 12px;
+  }
+
+  .pill.selected {
+    background: var(--ts-chartreuse);
+    color: var(--ts-mat);
+  }
+
+  .pill.square {
+    border-radius: 4px;
+  }
+
+  .field {
+    box-sizing: border-box;
+    width: 260px;
+    max-width: 100%;
+    height: 32px;
+    padding: 0 12px;
+    border: 1px solid var(--ts-overlay);
+    border-radius: 4px;
+    background: var(--ts-active);
+    color: var(--ts-white);
+    font-family: inherit;
+    font-size: 14px;
+    letter-spacing: inherit;
+  }
+
+  .field::placeholder {
+    color: var(--ts-secondary);
+  }
+
+  .key {
+    padding: 0 4px;
+    border: 1px solid currentColor;
+    border-radius: 2px;
+  }
+
+  .panel {
+    width: 280px;
+    max-width: 100%;
+    overflow: hidden;
+    border: 1px solid var(--ts-border-strong);
+    border-radius: 8px;
+    background: var(--ts-overlay);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+  }
+
+  .panel-row {
+    padding: 12px 16px;
+  }
+
+  .panel-row + .panel-row {
+    border-top: 1px solid var(--ts-border-strong);
+  }
+
+  .split {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .stars {
+    color: var(--ts-chartreuse);
+    font-size: 13px;
+    letter-spacing: 2px;
+  }
+
+  .off {
+    color: var(--ts-border-strong);
+  }
+
+  .card-pair {
+    display: flex;
+    align-items: flex-start;
+  }
+
+  .poster {
+    position: relative;
+    width: 140px;
+    height: 210px;
+    overflow: hidden;
+    box-shadow: var(--ts-shadow);
+  }
+
+  .film {
+    background: linear-gradient(150deg, #8a3b2a, #2a1210);
+  }
+
+  .cover-title {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 15%;
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 9px;
+    letter-spacing: 0.14em;
+    text-align: center;
+  }
+
+  .popover {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 16px;
+    margin-left: -32px;
+    padding: 4px;
+    background: var(--ts-popover);
+  }
+
+  .book-wrap {
+    width: 140px;
+  }
+
+  .book {
+    position: relative;
+    filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.55)) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45));
+  }
+
+  .book-under,
+  .curl {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 22%;
+    aspect-ratio: 1;
+  }
+
+  .book-under {
+    background: #ddd6c4;
+    clip-path: polygon(0 100%, 100% 0, 100% 100%);
+  }
+
+  .book-cover {
+    position: relative;
+    aspect-ratio: 1 / 1.52;
+    overflow: hidden;
+    background: linear-gradient(150deg, #3c2f16, #171108);
+    clip-path: polygon(0 0, 100% 0, 100% 78%, 78% 100%, 0 100%);
+  }
+
+  .book-cover .cover-title {
+    bottom: 18%;
+  }
+
+  .curl {
+    filter: drop-shadow(-3px -3px 5px rgba(0, 0, 0, 0.45));
+  }
+
+  /* .ds so it beats the margin reset above */
+  .ds .book-stars {
+    margin-top: 2px;
+    color: var(--ts-chartreuse);
+    font-size: 10px;
+    line-height: 12px;
+    letter-spacing: 1px;
+  }
+
+  /* Mobile: the type samples go under their names instead of beside them */
+  @media (width < 900px) {
+    .type-row {
+      grid-template-columns: 1fr;
+      gap: 4px;
+    }
+
+    .text-and-type {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* Type rows stack their name over the sample here, so give the rows more room */
+    .text-group,
+    .type {
+      gap: var(--gap-heading);
+    }
+
+    .text-group > .label {
+      margin-bottom: calc(var(--gap-label) - var(--gap-heading));
+    }
+
+    /* Semantics: the group's name above its tiles, instead of a 280px column beside them */
+    .strip {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--gap-label);
+    }
+
+    .ds .strip-label {
+      margin-top: 0;
+    }
+  }
+</style>
