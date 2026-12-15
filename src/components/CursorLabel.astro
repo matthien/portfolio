@@ -8,20 +8,22 @@
  * card, closes right to left on leaving, stays open between cards, and hides
  * on scroll until the pointer moves again.
  *
- * Give it the selector of the element that holds the cards.
+ * Give it the selector of the element that holds the cards. Other pages can
+ * point it at other items with `items`; an item's data-cursor-label, when
+ * set, replaces the "Read case study" text.
  */
 interface Props {
   grid: string;
+  items?: string;
 }
 
-const { grid } = Astro.props;
+const { grid, items = 'a.card' } = Astro.props;
 ---
 
-<cursor-label data-grid={grid}></cursor-label>
+<cursor-label data-grid={grid} data-items={items}></cursor-label>
 
 <script>
   const QUERY = '(hover: hover) and (pointer: fine) and (width >= 900px)';
-  const CARD = 'a.card';
   // Label's top-left corner from the cursor tip, and the gap when it flips
   const OFFSET_X = 16;
   const OFFSET_Y = 20;
@@ -40,6 +42,7 @@ const { grid } = Astro.props;
 
     connectedCallback() {
       const grid = document.querySelector<HTMLElement>(this.dataset.grid ?? '');
+      const CARD = this.dataset.items ?? 'a.card';
       if (!grid) return;
       this.#cleanup = new AbortController();
       const { signal } = this.#cleanup;
@@ -74,7 +77,7 @@ const { grid } = Astro.props;
         label.classList.toggle('is-open', open);
       };
 
-      const show = (card: HTMLAnchorElement) => {
+      const show = (card: HTMLElement) => {
         if (!fine.matches || scrolled) return;
         if (!label) {
           label = document.createElement('div');
@@ -83,20 +86,13 @@ const { grid } = Astro.props;
           document.body.append(label);
           this.#label = label;
         }
-        setText(card);
+        label.textContent = card.dataset.cursorLabel ?? 'Read case study';
         place();
         setOpen(true);
       };
 
       const cardOf = (target: EventTarget | null) =>
-        target instanceof Element ? target.closest<HTMLAnchorElement>(CARD) : null;
-
-      // Cards that open another site in a new tab say so
-      const setText = (card: HTMLAnchorElement) => {
-        if (!label) return;
-        const text = card.target === '_blank' ? 'Read case study (external link)' : 'Read case study';
-        if (label.textContent !== text) label.textContent = text;
-      };
+        target instanceof Element ? target.closest<HTMLElement>(CARD) : null;
 
       grid.addEventListener('pointermove', (event) => {
         if (event.pointerType !== 'mouse') return;
@@ -105,10 +101,8 @@ const { grid } = Astro.props;
         scrolled = false;
         const card = cardOf(event.target);
         if (card) {
-          if (open) {
-            setText(card);
-            schedule();
-          } else show(card);
+          if (open) schedule();
+          else show(card);
         } else {
           setOpen(false);
         }
@@ -119,7 +113,6 @@ const { grid } = Astro.props;
         if (event.pointerType !== 'mouse' || !card) return;
         x = event.clientX;
         y = event.clientY;
-        if (open) setText(card);
         show(card);
       });
 

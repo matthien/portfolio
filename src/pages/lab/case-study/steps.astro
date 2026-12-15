@@ -1,0 +1,461 @@
+---
+/*
+ * Prototype 7, "Story in steps". No sidebar. The page is a 42 / 58 split:
+ * the story as a column of short steps on the left, and on the right a
+ * stage that stays put and changes to show what each step is about, so the
+ * case study reads as one walkthrough. The stage is in the project's color
+ * for the product itself (the opening and the final design) and grey for
+ * the process in between. The step being read is at full strength; the
+ * others fall back.
+ *
+ * Below 1100px there's no room for a stage, so each step shows its scene
+ * under its text instead.
+ *
+ * The words are the live case study's, step for step.
+ */
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import NextProject from '../../../components/case-study/NextProject.astro';
+import Stage from './_Stage.astro';
+import { nav } from '../../../lib/site';
+import { loadCaseStudy } from './_shared';
+import './_lab.css';
+
+const cs = await loadCaseStudy();
+const { data, next } = cs;
+const facts = [...cs.meta, { label: 'Length', value: cs.readTime }];
+const barLinks = nav.filter((item) => !item.sub && item.href !== '/');
+
+type Tone = 'color' | 'plain';
+interface Step {
+  scene: string;
+  tone: Tone;
+  heading: string;
+  /** Paragraphs; trusted literal HTML for the bold phrases */
+  body: string[];
+}
+
+const steps: Step[] = [
+  {
+    scene: 'overview',
+    tone: 'color',
+    heading: 'I designed Rocket Pro’s first notification system for their mortgage broker web portal.',
+    body: [
+      'As a product design intern for the Rocket Pro team, I worked with product designers, content designers, researchers, and product managers to design Rocket Pro’s first notification system. <strong>This notification system would be shipped and built with my explorations as the foundation.</strong> It is accessible to 25,000+ mortgage brokers across America.',
+    ],
+  },
+  {
+    scene: 'context',
+    tone: 'plain',
+    heading: 'What is Rocket Pro?',
+    body: [
+      'Rocket Pro is a division of Rocket Mortgage that provides technology, loan products, and operational support to mortgage brokers, independent loan officers, community banks, and credit unions. They provide a web portal that allows mortgage brokers to access all of their client’s information and their loan status.',
+    ],
+  },
+  {
+    scene: 'problem',
+    tone: 'plain',
+    heading: 'Mortgage brokers are missing critical notifications because they can only rely on email for notifications.',
+    body: [
+      'Currently, mortgage brokers are only able to receive critical notifications, or any notifications, through email. My content design partner and I uncovered that there are <strong>58 different emails</strong> that can be sent out for <strong>a single client.</strong> This combined with the fact that mortgage brokers can have dozens of clients outlines a real problem with clutter.',
+    ],
+  },
+  {
+    scene: 'inbox',
+    tone: 'plain',
+    heading: 'The design of email inboxes make it hard to convey urgency.',
+    body: [
+      'Beyond the amount of emails one can receive, the design of an inbox makes it hard to convey urgency. It’s easy for emails to look similar and that makes it hard for brokers to distinguish the ones that are important.',
+    ],
+  },
+  {
+    scene: 'channels',
+    tone: 'plain',
+    heading: 'How might we decrease the chance of our partners missing critical updates with the portal?',
+    body: [
+      'Designing for the portal was the most obvious solution because prior research done on mortgage brokers shows that they spend a majority of their time on a desktop device.',
+    ],
+  },
+  {
+    scene: 'categories',
+    tone: 'plain',
+    heading: 'Categorizing 58 different email templates',
+    body: [
+      'We split the 58 different email templates into three categories. Categorizing each notification is a necessary step because it allows them to understand which notifications are urgent at a glance.',
+    ],
+  },
+  {
+    scene: 'early',
+    tone: 'plain',
+    heading: 'Showing my early designs',
+    body: ['Once we had a good idea of what the designs might look like, we would bring that into user testing.'],
+  },
+  {
+    scene: 'compare',
+    tone: 'plain',
+    heading: 'Bucketed View vs. Full View',
+    body: [
+      'When designs started, there were two trains of thought: one design where a notification overlay shows all notifications in on tab and one where the notifications are separated into their own respective tabs.',
+    ],
+  },
+  {
+    scene: 'testing',
+    tone: 'plain',
+    heading: 'Finding what’s best for our users',
+    body: [
+      'Partnering with the internal research team, two of my designs were used in a research study with five mortgage brokers. The goal was to understand which of the designs best suited our user’s needs.',
+    ],
+  },
+  {
+    scene: 'quotes',
+    tone: 'plain',
+    heading: '80% of participants preferred the tabbed notifications',
+    body: [
+      'Of the five tests conducted, four participants preferred the tabbed notification approach. While various reasons were given, the recurring one was a desire to see the most urgent notifications without the other notifications cluttering the display.',
+    ],
+  },
+  {
+    scene: 'statement',
+    tone: 'plain',
+    heading: 'Not all problems can be solved with one solution',
+    body: [
+      'One challenge I kept running into was talking myself out of designs by fixating on edge cases. Brokers aren’t on the portal 24/7 and can still miss notifications. But the goal was never to eliminate missed notifications entirely. It was to reduce them. Once I reframed the problem that way, I could move forward with confidence.',
+    ],
+  },
+  {
+    scene: 'final',
+    tone: 'color',
+    heading: 'Tab-separated notifications approach',
+    body: [
+      'For three weeks, I worked alongside content designers, senior UX researchers, and senior product designers to come up with the foundation of a notification system.',
+    ],
+  },
+  {
+    scene: 'final',
+    tone: 'color',
+    heading: 'Exploring notifications further',
+    body: [
+      'While my internship ended before I could act on these findings, the research pointed clearly toward a few directions worth exploring. All of these next steps are based on the feedback that we gathered from the A/B testing.',
+      '<strong>Explore notification preferences.</strong> The tabbed approach assumes that brokers want all three categories equally. In reality, a broker who is buried in work might want to mute specific notifications like Rocket Updates. We also have quotes from mortgage brokers mentioning that they don’t need to read specific updates. Providing a preference panel gives brokers the ability to control their notifications.',
+      '<strong>Notification panel interactions.</strong> The current design surfaces notifications but still requires brokers to navigate elsewhere to act on them. I would want to explore how we can provide mortgage brokers the ability to take direct action from the notification itself without leaving the panel.',
+    ],
+  },
+];
+
+/* Each scene once on the stage, in order */
+const scenes = [...new Set(steps.map((step) => step.scene))];
+---
+
+<BaseLayout fullTitle={`Lab / Story in steps / ${data.title}`} bare>
+  <div class="page" style={`--color: ${cs.color}`}>
+    <div class="story">
+      <nav class="bar" aria-label="Main">
+        <a class="home" href="/">Matthew Thien</a>
+        <ul class="bar-links" role="list">
+          {barLinks.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
+        </ul>
+      </nav>
+
+      <header class="intro">
+        <h1 class="headline lab-enter" style="--i: 0">{cs.title}</h1>
+        <dl class="facts lab-enter" style="--i: 1">
+          {
+            facts.map((item) => (
+              <div>
+                <dt class="t-mono muted">{item.label}</dt>
+                <dd>{item.value}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </header>
+
+      <ol class="steps" role="list">
+        {
+          steps.map((step, index) => (
+            <li class:list={['step', { active: index === 0 }]} data-scene={step.scene} data-tone={step.tone}>
+              <h2 class="step-heading">{step.heading}</h2>
+              {step.body.map((paragraph) => <p set:html={paragraph} />)}
+              {/* Narrow screens: the scene under its step (skipped for a repeated scene) */}
+              {steps.findIndex((s) => s.scene === step.scene) === index && (
+                <div class="inline-scene" data-tone={step.tone}>
+                  <Stage scene={step.scene} inline />
+                </div>
+              )}
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+
+    <div class="stage-col">
+      <div class="stage lab-enter rise" style="--i: 2" data-tone="color">
+        {
+          scenes.map((scene, index) => (
+            <div class:list={['stage-item', { active: index === 0 }]} data-scene={scene}>
+              <Stage scene={scene} />
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+
+  <div class="cs-body after">
+    <NextProject
+      href={`/work/${next.id}`}
+      title={next.data.cardTitle ?? next.data.heading ?? next.data.title}
+      tags={next.data.tags ?? [next.data.tag]}
+      client={next.data.client}
+      cover={next.data.heroImage ?? next.data.cover}
+    />
+  </div>
+</BaseLayout>
+
+<script>
+  const stage = document.querySelector<HTMLElement>('.stage')!;
+  const steps = [...document.querySelectorAll<HTMLElement>('.step')];
+  const items = [...document.querySelectorAll<HTMLElement>('.stage-item')];
+  const stageVideo = stage.querySelector<HTMLVideoElement>('[data-scene-video]');
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+  /* Video plays only while it's the scene on show, and never on its own under reduced motion */
+  const setVideo = (video: HTMLVideoElement | null, on: boolean) => {
+    if (!video) return;
+    if (reduceMotion.matches) {
+      video.controls = true;
+      return;
+    }
+    if (on) video.play().catch(() => {});
+    else video.pause();
+  };
+
+  const show = (step: HTMLElement) => {
+    steps.forEach((s) => s.classList.toggle('active', s === step));
+    items.forEach((item) => item.classList.toggle('active', item.dataset.scene === step.dataset.scene));
+    stage.dataset.tone = step.dataset.tone;
+    setVideo(stageVideo, step.dataset.scene === 'final');
+  };
+
+  /* The step crossing the middle of the window is the one being read */
+  const middle = new IntersectionObserver(
+    (entries) => {
+      const crossing = entries.filter((entry) => entry.isIntersecting).pop();
+      if (crossing) show(crossing.target as HTMLElement);
+    },
+    { rootMargin: '-50% 0px -50% 0px' },
+  );
+  steps.forEach((step) => middle.observe(step));
+
+  /* Narrow screens: inline videos play while on screen */
+  const inlineVideos = document.querySelectorAll<HTMLVideoElement>('.inline-scene [data-scene-video]');
+  const onScreen = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => setVideo(entry.target as HTMLVideoElement, entry.isIntersecting));
+  });
+  inlineVideos.forEach((video) => onScreen.observe(video));
+</script>
+
+<style>
+  .page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* ---------- The story column ---------- */
+
+  .story {
+    padding: var(--space-4) var(--space-3) 0;
+  }
+
+  .bar {
+    display: flex;
+    justify-content: space-between;
+    font-size: var(--size-link);
+  }
+
+  .home {
+    font-weight: var(--weight-medium);
+  }
+
+  .bar-links {
+    display: flex;
+    gap: var(--space-4);
+  }
+
+  .bar a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .intro {
+    padding-block: var(--space-8) var(--space-7);
+  }
+
+  /* Sized to hold to two lines in the story column on desktop */
+  .headline {
+    max-width: 22ch;
+    font-size: clamp(1.75rem, 2.5vw, 3rem);
+    font-weight: var(--weight-medium);
+    letter-spacing: -0.035em;
+    line-height: 1.08;
+    text-wrap: balance;
+  }
+
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-4) var(--space-3);
+    margin-top: var(--space-7);
+    font-size: var(--size-body);
+  }
+
+  .facts dd {
+    margin-top: var(--space-1);
+  }
+
+  .steps {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-9);
+    padding-bottom: var(--space-9);
+  }
+
+  .step {
+    max-width: 36rem;
+    font-size: clamp(1rem, 1.1vw, 1.15rem);
+  }
+
+  .step-heading {
+    font-size: clamp(1.5rem, 2.2vw, 2.5rem);
+    font-weight: var(--weight-medium);
+    letter-spacing: -0.025em;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+
+  .step p {
+    margin-top: var(--space-3);
+  }
+
+  .step :global(strong) {
+    font-weight: var(--weight-semibold);
+  }
+
+  .inline-scene {
+    margin-top: var(--space-5);
+    padding: var(--space-4);
+    border-radius: 4px;
+    background: var(--cs-surface-subtle);
+  }
+
+  .inline-scene[data-tone='color'] {
+    background: var(--color);
+  }
+
+  .stage-col {
+    display: none;
+  }
+
+  .after {
+    max-width: 1200px;
+    margin-inline: auto;
+    padding: 0 var(--space-3) var(--space-9);
+  }
+
+  /* ---------- From 1100px: story beside the stage ---------- */
+
+  @media (width >= 1100px) {
+    .page {
+      grid-template-columns: minmax(440px, 42%) minmax(0, 1fr);
+    }
+
+    .story {
+      padding: var(--space-6) var(--space-6) 0;
+    }
+
+    /* Each step takes most of a screen, so one is read at a time */
+    .steps {
+      gap: 0;
+      padding-bottom: 30vh;
+    }
+
+    .step {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 80vh;
+      opacity: 0.25;
+      transition: opacity 400ms var(--ease-out);
+    }
+
+    .step.active {
+      opacity: 1;
+    }
+
+    .inline-scene {
+      display: none;
+    }
+
+    .stage-col {
+      display: block;
+    }
+
+    /* The stage stays put while the story scrolls past it */
+    .stage {
+      position: sticky;
+      top: 0;
+      height: 100dvh;
+      padding: var(--space-3);
+    }
+
+    .stage::before {
+      content: '';
+      position: absolute;
+      inset: var(--space-3);
+      border-radius: 4px;
+      background: var(--cs-surface-subtle);
+      transition: background-color 700ms var(--ease-out);
+    }
+
+    .stage[data-tone='color']::before {
+      background: var(--color);
+    }
+
+    /* Every scene sits in the same place; only the one on show is visible */
+    .stage-item {
+      position: absolute;
+      inset: var(--space-3);
+      padding: clamp(var(--space-6), 5vw, var(--space-9));
+      opacity: 0;
+      translate: 0 24px;
+      scale: 0.98;
+      pointer-events: none;
+      transition:
+        opacity 350ms var(--ease-out),
+        translate 700ms var(--ease-out),
+        scale 700ms var(--ease-out);
+    }
+
+    .stage-item.active {
+      opacity: 1;
+      translate: 0 0;
+      scale: 1;
+      pointer-events: auto;
+      transition-delay: 120ms;
+    }
+
+    .after {
+      padding: var(--space-9) var(--space-6);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .step,
+    .stage::before,
+    .stage-item,
+    .stage-item.active {
+      transition: none;
+      translate: none;
+      scale: none;
+    }
+  }
+</style>

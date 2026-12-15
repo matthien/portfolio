@@ -1,0 +1,89 @@
+---
+/*
+ * Quiet caption: the thumbnail alone, with room kept for the caption. On
+ * hover or keyboard focus the title, then the tag, wipe in left to right,
+ * the same motion as the cursor label. Touch screens and narrow windows
+ * always show the caption.
+ */
+import Pill from '../../../../components/Pill.astro';
+import Media from '../_Media.astro';
+import type { CardData } from '../_shared';
+
+type Props = CardData;
+const { href, external, title, tag, cover, hoverVideo } = Astro.props;
+---
+
+<a
+  class:list={['card', { 'has-video': hoverVideo }]}
+  href={href}
+  {...external && { target: '_blank', rel: 'noopener' }}
+  data-astro-reload={external ? undefined : ''}
+>
+  <Media cover={cover} hoverVideo={hoverVideo} lift dim />
+  <div class="caption">
+    <h2 class="t-title">
+      <span class="wipe">
+        {title}{external && <span class="visually-hidden"> (opens in a new tab)</span>}
+      </span>
+    </h2>
+    <span class="wipe tag"><Pill>{tag}</Pill></span>
+  </div>
+</a>
+
+<style>
+  .card {
+    display: block;
+    color: var(--ink);
+  }
+
+  .caption {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-top: var(--space-2);
+  }
+
+  .wipe {
+    display: inline-block;
+  }
+
+  @media (hover: hover) and (pointer: fine) and (width >= 900px) {
+    .wipe {
+      clip-path: inset(0 100% 0 0);
+      transition: clip-path 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .card:hover .wipe,
+    .card:focus-visible .wipe {
+      clip-path: inset(0);
+    }
+
+    /* The tag follows the title in, and both leave together */
+    .card:hover .tag,
+    .card:focus-visible .tag {
+      transition-delay: 80ms;
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) and (width >= 900px) and (prefers-reduced-motion: reduce) {
+    .wipe {
+      clip-path: none;
+      opacity: 0;
+      transition: opacity var(--dur-fade) var(--ease);
+    }
+
+    .card:hover .wipe,
+    .card:focus-visible .wipe {
+      opacity: 1;
+    }
+  }
+
+  @media (width < 900px) {
+    .caption {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-2);
+    }
+  }
+</style>

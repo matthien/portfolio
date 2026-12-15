@@ -1,0 +1,59 @@
+/*
+ * Shared by the case study prototypes in this folder (imported, so global).
+ */
+
+/* Glide to a section from the contents, as the live section nav does */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/*
+ * Opening, as on the live case studies: each part fades in --i steps after
+ * the first, in reading order (headline, facts, hero, nav). The hero also
+ * rises. Uses the live page's own spring and timing tokens.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .lab-enter {
+    animation: lab-enter var(--dur-cs-enter-fast) var(--ease-spring) backwards;
+    animation-delay: calc((var(--i, 0) + 1) * var(--cs-enter-stagger));
+  }
+
+  .lab-enter.rise {
+    animation-name: lab-enter-rise;
+  }
+}
+
+@keyframes lab-enter {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes lab-enter-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--cs-enter-rise));
+  }
+}
+
+/*
+ * Pages whose own nav names each section (.lab-quiet-eyebrows) hide the
+ * small label above each section heading. It stays in the page, 1px and
+ * clipped, so it still marks where the section starts for the nav links
+ * and screen readers. The Next project card keeps its label.
+ */
+.lab-quiet-eyebrows .cs-section:not(.next-section) > .eyebrow {
+  position: relative;
+  width: 1px;
+  height: 1px;
+  margin: -1px 0 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.lab-quiet-eyebrows .cs-section:not(.next-section) > .eyebrow + * {
+  margin-top: 0;
+}

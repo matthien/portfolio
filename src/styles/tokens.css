@@ -11,6 +11,10 @@
   /* Font families */
   --font-sans: Geist, "Helvetica Neue", Arial, sans-serif;
   --font-mono: "Geist Mono", ui-monospace, Menlo, monospace;
+  /* Names and titles: the site name, Home card titles, case study headlines */
+  --font-serif: "Source Serif 4", Georgia, serif;
+  /* Source Serif 4 looks smaller than Geist at the same size; serif text is set this much larger */
+  --serif-scale: 1.05;
 
   /* Every text style uses line-height 1.5 */
   --leading: 1.5;

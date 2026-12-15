@@ -29,7 +29,11 @@ const columns = [0, 1].map((column) =>
                 href={entry.data.link ?? `/work/${entry.id}`}
                 external={Boolean(entry.data.link)}
                 title={entry.data.title}
+                headline={entry.data.heading}
                 tag={entry.data.tag}
+                detail={[entry.data.client ?? 'Personal project', entry.data.link && 'External']
+                  .filter(Boolean)
+                  .join(' · ')}
                 cover={entry.data.cover}
                 hoverVideo={entry.data.hoverVideo && videoUrl(entry.data.hoverVideo)}
               />

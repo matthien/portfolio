@@ -1,0 +1,22 @@
+---
+/*
+ * Title swap is now the live card, so the lab shows exactly what ships:
+ * this maps the lab's CardData onto ProjectCard's props.
+ */
+import ProjectCard from '../../../../components/ProjectCard.astro';
+import type { CardData } from '../_shared';
+
+type Props = CardData;
+const { href, external, title, headline, tag, meta, cover, hoverVideo } = Astro.props;
+---
+
+<ProjectCard
+  href={href}
+  external={external}
+  title={title}
+  headline={headline === title ? undefined : headline}
+  tag={tag}
+  detail={meta.join(' · ')}
+  cover={cover}
+  hoverVideo={hoverVideo}
+/>

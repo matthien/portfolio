@@ -1,0 +1,118 @@
+---
+/*
+ * Title in the frame: no caption under the thumbnail. On hover or keyboard
+ * focus the tags, then the title, wipe in as black labels in the
+ * thumbnail's bottom-left corner, tags stacked above the title. Touch
+ * screens and narrow windows show them as an ordinary caption under the
+ * image, title first.
+ */
+import Media from '../_Media.astro';
+import type { CardData } from '../_shared';
+
+type Props = CardData;
+const { href, external, title, tags, cover, hoverVideo } = Astro.props;
+---
+
+<a
+  class:list={['card', { 'has-video': hoverVideo }]}
+  href={href}
+  {...external && { target: '_blank', rel: 'noopener' }}
+  data-astro-reload={external ? undefined : ''}
+>
+  <Media cover={cover} hoverVideo={hoverVideo} lift dim>
+    <div class="overlay" style={`--count: ${tags.length}`}>
+      <h2 class="t-title title">
+        {title}{external && <span class="visually-hidden"> (opens in a new tab)</span>}
+      </h2>
+      <ul class="labels" role="list">
+        {tags.map((t, n) => <li class="label t-mono" style={`--n: ${n}`}>{t}</li>)}
+      </ul>
+    </div>
+  </Media>
+</a>
+
+<style>
+  .card {
+    display: block;
+    color: var(--ink);
+  }
+
+  /* Without hover: a plain caption, title then tags */
+  .overlay {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding-top: var(--space-2);
+    background: var(--bg);
+  }
+
+  .labels {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-3);
+    color: var(--tag-ink);
+  }
+
+  /* With a mouse: labels in the frame, tags stacked above the title */
+  @media (hover: hover) and (pointer: fine) and (width >= 900px) {
+    .overlay {
+      position: absolute;
+      left: var(--space-3);
+      right: var(--space-3);
+      bottom: var(--space-3);
+      flex-direction: column-reverse;
+      align-items: flex-start;
+      gap: var(--space-1);
+      padding: 0;
+      background: none;
+    }
+
+    .labels {
+      gap: var(--space-1);
+    }
+
+    .title,
+    .label {
+      padding: 6px 8px;
+      background: var(--ink);
+      color: #ffffff;
+      clip-path: inset(0 100% 0 0);
+      transition: clip-path 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .label {
+      white-space: nowrap;
+    }
+
+    .card:hover :is(.title, .label),
+    .card:focus-visible :is(.title, .label) {
+      clip-path: inset(0);
+    }
+
+    /* Top to bottom: each tag, then the title */
+    .card:hover .label,
+    .card:focus-visible .label {
+      transition-delay: calc(80ms + var(--n) * 80ms);
+    }
+
+    .card:hover .title,
+    .card:focus-visible .title {
+      transition-delay: calc(80ms + var(--count) * 80ms);
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) and (width >= 900px) and (prefers-reduced-motion: reduce) {
+    .title,
+    .label {
+      clip-path: none;
+      opacity: 0;
+      transition: opacity var(--dur-fade) var(--ease);
+    }
+
+    .card:hover :is(.title, .label),
+    .card:focus-visible :is(.title, .label) {
+      opacity: 1;
+      transition-delay: 0ms;
+    }
+  }
+</style>

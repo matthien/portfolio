@@ -1,5 +1,8 @@
 ---
 title: Gutenberg Technology AI
+# No case study page; these show on the Home card's hover
+heading: "Discovering Gutenberg Technology’s AI Tools"
+client: Gutenberg Technology
 cover: ../../assets/home/images/gutenberg.png
 tag: UX research
 order: 6

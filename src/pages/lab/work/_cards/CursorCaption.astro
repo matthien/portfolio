@@ -1,0 +1,93 @@
+---
+/*
+ * Cursor caption: thumbnails only. The label that follows the mouse (see
+ * _CursorCaption.astro) carries the title and tags, read from the card's
+ * data attributes. Keyboard focus shows the same label pinned to the
+ * thumbnail's top-left corner. Touch screens and narrow windows show the
+ * caption under the image.
+ */
+import Pill from '../../../../components/Pill.astro';
+import Media from '../_Media.astro';
+import type { CardData } from '../_shared';
+
+type Props = CardData;
+const { href, external, title, tag, tags, cover, hoverVideo } = Astro.props;
+---
+
+<a
+  class:list={['card', { 'has-video': hoverVideo }]}
+  href={href}
+  {...external && { target: '_blank', rel: 'noopener' }}
+  data-astro-reload={external ? undefined : ''}
+  data-caption-title={title}
+  data-caption-meta={external ? `${tags.join(' · ')} (external)` : tags.join(' · ')}
+>
+  <Media cover={cover} hoverVideo={hoverVideo} lift dim />
+  <div class="caption">
+    <h2 class="t-title">
+      {title}{external && <span class="visually-hidden"> (opens in a new tab)</span>}
+    </h2>
+    <span class="tag"><Pill>{tag}</Pill></span>
+  </div>
+</a>
+
+<style>
+  .card {
+    position: relative;
+    display: block;
+    color: var(--ink);
+  }
+
+  .caption {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-top: var(--space-2);
+  }
+
+  /* With a mouse, the caption becomes the cursor label's twin, shown on focus */
+  @media (hover: hover) and (pointer: fine) and (width >= 900px) {
+    .caption {
+      position: absolute;
+      top: var(--space-3);
+      left: var(--space-3);
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0;
+      margin: 0;
+      padding: 6px 8px;
+      background: var(--ink);
+      color: #ffffff;
+      pointer-events: none;
+      clip-path: inset(0 100% 0 0);
+      transition: clip-path 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .caption .t-title {
+      font-size: var(--size-body);
+    }
+
+    .tag :global(.pill) {
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    .card:focus-visible .caption {
+      clip-path: inset(0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .caption {
+      transition: none;
+    }
+  }
+
+  @media (width < 900px) {
+    .caption {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-2);
+    }
+  }
+</style>

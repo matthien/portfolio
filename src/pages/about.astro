@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import CursorLabel from '../components/CursorLabel.astro';
 import { experience, photos } from '../data/experience';
 
 const paragraphs = [
@@ -51,7 +52,7 @@ const photoSizes =
         photos.length > 0 ? (
           <div class="photos">
             {photos.map((photo, index) => (
-              <div class="photo appear" style={`--i: ${index}`}>
+              <div class="photo appear" style={`--i: ${index}`} data-cursor-label={photo.hover}>
                 <Image
                   src={photo.src}
                   alt={photo.alt}
@@ -72,6 +73,8 @@ const photoSizes =
       }
     </div>
   </div>
+
+  {photos.some((photo) => photo.hover) && <CursorLabel grid=".photos" items=".photo[data-cursor-label]" />}
 </BaseLayout>
 
 <style>

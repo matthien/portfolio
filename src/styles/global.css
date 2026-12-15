@@ -81,15 +81,15 @@ html.menu-open {
 
 /* Text styles. Each class switches to its mobile spec below 900px. */
 .t-name {
-  font-family: var(--font-sans);
-  font-size: var(--size-name);
+  font-family: var(--font-serif);
+  font-size: calc(var(--size-name) * var(--serif-scale));
   font-weight: var(--weight-medium);
   line-height: var(--leading);
 }
 
 .t-mobile-header {
-  font-family: var(--font-sans);
-  font-size: var(--size-mobile-header);
+  font-family: var(--font-serif);
+  font-size: calc(var(--size-mobile-header) * var(--serif-scale));
   font-weight: var(--weight-medium);
   line-height: var(--leading);
 }

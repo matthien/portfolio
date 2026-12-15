@@ -6,7 +6,11 @@ import Pill from './Pill.astro';
 interface Props {
   href: string;
   title: string;
+  /** The case study's own headline, rolled in over the title on hover. */
+  headline?: string;
   tag: string;
+  /** Rolled in over the tag on hover: the company or kind of project, e.g. "Coursework". */
+  detail?: string;
   cover?: ImageMetadata;
   /** URL of a muted MP4 that plays over the cover on hover. */
   hoverVideo?: string;
@@ -14,7 +18,7 @@ interface Props {
   external?: boolean;
 }
 
-const { href, title, tag, cover, hoverVideo, external = false } = Astro.props;
+const { href, title, headline, tag, detail, cover, hoverVideo, external = false } = Astro.props;
 ---
 
 <a
@@ -50,10 +54,25 @@ const { href, title, tag, cover, hoverVideo, external = false } = Astro.props;
     }
   </div>
   <div class="caption">
-    <h2 class="t-title title">
-      {title}{external && <span class="visually-hidden"> (opens in a new tab)</span>}
+    <h2 class:list={['t-title title roll', { rolls: headline }]}>
+      <span class="line">
+        {title}{external && <span class="visually-hidden"> (opens in a new tab)</span>}
+      </span>
+      {headline && <span class="line alt" aria-hidden="true">{headline}</span>}
     </h2>
-    <Pill>{tag}</Pill>
+    <span class:list={['roll tag', { rolls: detail }]}>
+      <span class="line"><Pill>{tag}</Pill></span>
+      {detail && <span class="line alt" aria-hidden="true"><Pill>{detail}</Pill></span>}
+    </span>
+    {
+      detail && (
+        <span class="roll below rolls" aria-hidden="true">
+          <span class="line alt">
+            <Pill>{detail}</Pill>
+          </span>
+        </span>
+      )
+    }
   </div>
 </a>
 
@@ -102,8 +121,43 @@ const { href, title, tag, cover, hoverVideo, external = false } = Astro.props;
     });
   }
 
+  /*
+   * Marks captions whose hover text won't fit on one line (see .is-stacked):
+   * the headline plus the gap plus the tag's box, against the caption's
+   * width. The tag's box is as wide as the longer of the tag and the
+   * project line, and only one of the project line's two homes is shown at
+   * a time, so all three are measured. Rechecked when a caption resizes or
+   * a font loads.
+   */
+  const GAP = 16;
+  const textWidth = (el: Element | null) => {
+    if (!el) return 0;
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    return range.getBoundingClientRect().width;
+  };
+
+  const fit = (caption: Element) => {
+    const headline = textWidth(caption.querySelector('.title .alt'));
+    const tag = Math.max(...[...caption.querySelectorAll('.tag .line, .below .alt')].map(textWidth));
+    if (!headline || !tag) return;
+    caption.classList.toggle('is-stacked', headline + GAP + tag > caption.clientWidth);
+  };
+
+  const fits = new ResizeObserver((entries) => entries.forEach(({ target }) => fit(target)));
+
+  function initCaptions() {
+    document.querySelectorAll('.card .caption').forEach((caption) => fits.observe(caption));
+  }
+
   initCards();
+  initCaptions();
+  document.fonts.addEventListener('loadingdone', () =>
+    document.querySelectorAll('.card .caption').forEach(fit),
+  );
   document.addEventListener('astro:after-swap', initCards);
+  document.addEventListener('astro:before-swap', () => fits.disconnect());
+  document.addEventListener('astro:after-swap', initCaptions);
 </script>
 
 <style>
@@ -162,11 +216,142 @@ const { href, title, tag, cover, hoverVideo, external = false } = Astro.props;
 
   .caption {
     display: flex;
-    align-items: center;
+    align-items: baseline;
     justify-content: space-between;
     gap: var(--space-3);
     margin-top: var(--space-2);
   }
+
+  .title {
+    font-family: var(--font-serif);
+    font-size: calc(var(--size-title) * var(--serif-scale));
+  }
+
+  /*
+   * Title swap. With a mouse, hovering or focusing the card rolls the title
+   * up and out as the case study's headline (in italic) rolls in under it;
+   * a beat later the tag rolls over to the company or kind of project. Touch
+   * screens and narrow windows keep the plain caption.
+   */
+  .alt,
+  .below {
+    display: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) and (width >= 900px) {
+    /* Both lines share one cell; the box clips whichever is out of view */
+    .roll {
+      display: grid;
+      overflow: hidden;
+    }
+
+    .title {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .tag {
+      flex: none;
+      justify-items: end;
+    }
+
+    /*
+     * Stacked: where the headline and project line won't share a line, the
+     * headline takes the full width on hover, the tag rolls out, and the
+     * project line rolls in on a second line. The second row opens from
+     * nothing, pushing the cards below down while it shows. At rest the
+     * caption is the usual single line.
+     */
+    .below {
+      display: none;
+    }
+
+    .caption.is-stacked {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-rows: auto 0fr;
+      gap: 0 var(--space-3);
+      transition: grid-template-rows 0.45s var(--ease-out);
+    }
+
+    .card:hover .caption.is-stacked,
+    .card:focus-visible .caption.is-stacked {
+      grid-template-rows: auto 1fr;
+    }
+
+    .is-stacked .title {
+      grid-area: 1 / 1;
+    }
+
+    .is-stacked .tag {
+      grid-area: 1 / 2;
+    }
+
+    .is-stacked .tag .alt {
+      display: none;
+    }
+
+    .is-stacked .below {
+      grid-area: 2 / 1 / 3 / -1;
+      display: grid;
+      min-height: 0;
+    }
+
+    /*
+     * 4px between the headline's line and the project line's, inside the
+     * clip so the closed row has no height. Flex drops the parent line box
+     * around the tag, which would add a pixel or two.
+     */
+    .below .alt {
+      display: flex;
+      padding-top: var(--space-1);
+    }
+
+    .card:hover .is-stacked .title,
+    .card:focus-visible .is-stacked .title {
+      grid-column: 1 / -1;
+    }
+
+    .line {
+      grid-area: 1 / 1;
+      min-width: 0;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      transition: transform 0.45s var(--ease-out);
+    }
+
+    .alt {
+      display: block;
+      transform: translateY(100%);
+    }
+
+    .title .alt {
+      font-style: italic;
+    }
+
+    .card:hover .rolls .line,
+    .card:focus-visible .rolls .line {
+      transform: translateY(-100%);
+    }
+
+    .card:hover .rolls .alt,
+    .card:focus-visible .rolls .alt {
+      transform: translateY(0);
+    }
+
+    .card:hover :is(.tag, .below) .line,
+    .card:focus-visible :is(.tag, .below) .line {
+      transition-delay: 60ms;
+    }
+
+    /* Stacked, the tag leaves with the title, clearing the way for the headline */
+    .card:hover .is-stacked .tag .line,
+    .card:focus-visible .is-stacked .tag .line {
+      transition-delay: 0ms;
+    }
+  }
+
 
   @media (width < 900px) {
     .caption {
@@ -190,6 +375,33 @@ const { href, title, tag, cover, hoverVideo, external = false } = Astro.props;
 
     .video {
       display: none;
+    }
+
+    .caption.is-stacked {
+      transition: none;
+    }
+
+    /* The swap cross-fades instead of rolling */
+    .line,
+    .alt,
+    .card:hover .rolls :is(.line, .alt),
+    .card:focus-visible .rolls :is(.line, .alt) {
+      transform: none;
+      transition: opacity var(--dur-fade) var(--ease);
+    }
+
+    .alt {
+      opacity: 0;
+    }
+
+    .card:hover .rolls .line,
+    .card:focus-visible .rolls .line {
+      opacity: 0;
+    }
+
+    .card:hover .rolls .alt,
+    .card:focus-visible .rolls .alt {
+      opacity: 1;
     }
   }
 </style>

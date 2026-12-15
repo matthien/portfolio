@@ -1,0 +1,112 @@
+---
+/*
+ * Drawer: no caption under the thumbnail. On hover or keyboard focus a
+ * white panel slides up over the bottom of the thumbnail with the title,
+ * the case study's headline (where it says more than the title) and the
+ * tags. The video keeps playing above it. Touch screens and narrow windows
+ * show the panel as an ordinary caption under the image.
+ */
+import Media from '../_Media.astro';
+import type { CardData } from '../_shared';
+
+type Props = CardData;
+const { href, external, title, headline, tags, cover, hoverVideo } = Astro.props;
+---
+
+<a
+  class:list={['card', { 'has-video': hoverVideo }]}
+  href={href}
+  {...external && { target: '_blank', rel: 'noopener' }}
+  data-astro-reload={external ? undefined : ''}
+>
+  <Media cover={cover} hoverVideo={hoverVideo}>
+    <div class="panel">
+      <div class="inner">
+        <div class="row">
+          <h2 class="t-title">
+            {title}{external && <span class="visually-hidden"> (opens in a new tab)</span>}
+          </h2>
+          <p class="t-mono tags">{tags.join(' · ')}</p>
+        </div>
+        {headline !== title && <p class="t-body muted">{headline}</p>}
+      </div>
+    </div>
+  </Media>
+</a>
+
+<style>
+  .card {
+    display: block;
+    color: var(--ink);
+  }
+
+  .panel {
+    background: var(--bg);
+    padding-top: var(--space-2);
+  }
+
+  .row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  .tags {
+    flex: none;
+    color: var(--tag-ink);
+  }
+
+  @media (hover: hover) and (pointer: fine) and (width >= 900px) {
+    .panel {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: var(--space-3);
+      transform: translateY(101%);
+      transition: transform 0.45s var(--ease-out);
+    }
+
+    /* The text arrives just behind the panel */
+    .inner {
+      opacity: 0;
+      transition: opacity var(--dur-fade) var(--ease);
+    }
+
+    .card:hover .panel,
+    .card:focus-visible .panel {
+      transform: translateY(0);
+    }
+
+    .card:hover .inner,
+    .card:focus-visible .inner {
+      opacity: 1;
+      transition-delay: 120ms;
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) and (width >= 900px) and (prefers-reduced-motion: reduce) {
+    .panel {
+      transform: none;
+      opacity: 0;
+      transition: opacity var(--dur-fade) var(--ease);
+    }
+
+    .card:hover .panel,
+    .card:focus-visible .panel {
+      opacity: 1;
+    }
+
+    .inner {
+      opacity: 1;
+    }
+  }
+
+  @media (width < 900px) {
+    .row {
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+  }
+</style>

@@ -3,7 +3,7 @@ import graduation from '../assets/about/graduation.jpg';
 import charlieBrown from '../assets/about/charlie-brown.png';
 import hood from '../assets/about/hood.png';
 import popcorn from '../assets/about/popcorn.png';
-import hanbok from '../assets/about/hanbok.png';
+import poro from '../assets/about/poro.jpg';
 import cookies from '../assets/about/cookies.png';
 import lake from '../assets/about/lake.png';
 import amc from '../assets/about/amc.jpg';
@@ -26,11 +26,14 @@ export interface Photo {
   src: ImageMetadata;
   /** Describe what is in the photo. Required. */
   alt: string;
+  /** Short text that follows the mouse over the photo, like the homepage's "Read case study" */
+  hover?: string;
 }
 
 /*
  * About page photos. Put the files in src/assets/about/, import each one
- * here, and add it to the list with its alt text. Photos are cropped square.
+ * here, and add it to the list with its alt text and hover text. Photos are
+ * cropped square.
  * While this list is empty, the page shows 9 grey placeholder squares.
  *
  * Example:
@@ -41,22 +44,34 @@ export const photos: Photo[] = [
   {
     src: graduation,
     alt: 'Matt in a graduation gown and hood, flashing a peace sign on Sixth Avenue with the Radio City Music Hall sign behind',
+    hover: 'This is me',
   },
   {
     src: charlieBrown,
     alt: 'A Charlie Brown figure in a red spacesuit waving from the porthole of a weathered white capsule',
+    hover: 'Korea’s Snoopy Garden',
   },
-  { src: hood, alt: 'Close-up selfie of Matt with a grey hood pulled up under a tree' },
-  { src: popcorn, alt: 'A cup of buttered popcorn from CGV on a wooden table' },
+  { src: hood, alt: 'Close-up selfie of Matt with a grey hood pulled up under a tree', hover: 'Favorite season: winter' },
+  { src: popcorn, alt: 'A cup of buttered popcorn from CGV on a wooden table', hover: 'Favorite snack: popcorn' },
   {
-    src: hanbok,
-    alt: 'Matt smiling in a navy hanbok and a black gat hat beside a traditional Korean palace building',
+    src: poro,
+    alt: 'A hand holding up a white and blue Poro plush with its tongue out, in a crowded event hall with stage lights',
+    hover: 'Poro!',
   },
-  { src: cookies, alt: 'A hand holding a box of Insomnia Cookies' },
-  { src: lake, alt: 'Matt standing on a rocky shore in front of a lake and a mountain on an overcast day' },
+  { src: cookies, alt: 'A hand holding a box of Insomnia Cookies', hover: 'Favorite dessert: cookies' },
+  {
+    src: lake,
+    alt: 'Matt standing on a rocky shore in front of a lake and a mountain on an overcast day',
+    hover: 'Kerhonkson, NY',
+  },
   {
     src: amc,
     alt: 'The red AMC sign over a theater marquee showing Project Hail Mary, against a blue sky',
+    hover: 'Proud A-Lister',
   },
-  { src: intermezzo, alt: 'A hand holding a copy of Intermezzo by Sally Rooney in a bookstore' },
+  {
+    src: intermezzo,
+    alt: 'A hand holding a copy of Intermezzo by Sally Rooney in a bookstore',
+    hover: 'I love a good story',
+  },
 ];

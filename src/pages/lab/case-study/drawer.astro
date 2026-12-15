@@ -1,0 +1,352 @@
+---
+/*
+ * Prototype 1, "Drawer". The site sidebar stays on the case study, and the
+ * Work link opens into the study's sections (the way Thoughtscape's Design
+ * System link opens under Thoughtscape), so there is one nav, not two.
+ * The page itself is set at the portfolio's scale rather than its own.
+ */
+import { Image } from 'astro:assets';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Bio from '../../../components/Bio.astro';
+import ContactLinks from '../../../components/ContactLinks.astro';
+import MobileMenu from '../../../components/MobileMenu.astro';
+import NextProject from '../../../components/case-study/NextProject.astro';
+import { site, nav } from '../../../lib/site';
+import { components, loadCaseStudy } from './_shared';
+import './_lab.css';
+
+const cs = await loadCaseStudy();
+const { data, Content, next } = cs;
+const workPath = `/work/${cs.entry.id}`;
+const mainLinks = nav.filter((item) => !item.sub);
+---
+
+<BaseLayout fullTitle={`Lab / Drawer / ${data.title}`} bare>
+  <MobileMenu pathname={workPath} />
+
+  <div class="shell">
+    <aside class="sidebar" data-menu-inert>
+      <p class="t-name"><a class="home-link" href="/">{site.name}</a></p>
+      <div class="bio-wrap"><Bio /></div>
+
+      <nav class="nav-wrap" aria-label="Main">
+        <ul class="nav" role="list">
+          {
+            mainLinks.map((item) => (
+              <li>
+                <a class:list={['nav-link', 't-link', { active: item.href === '/' }]} href={item.href}>
+                  <span class="dash" aria-hidden="true">–</span>
+                  {item.label}
+                </a>
+                {item.href === '/' && (
+                  <div class="drawer">
+                    <p class="drawer-title">{data.title}</p>
+                    <ol class="toc" role="list">
+                      {cs.sections.map((section) => (
+                        <li>
+                          <a class="toc-link" href={`#${section.id}`} data-section={section.id}>
+                            {section.label}
+                          </a>
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
+                )}
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+
+      <div class="contact-wrap"><ContactLinks variant="sidebar" /></div>
+      <p class="footer t-mono muted">{site.footer}</p>
+    </aside>
+
+    <header class="mobile-header" data-menu-inert>
+      <p class="t-mobile-header"><a class="home-link" href="/">{site.name}</a></p>
+    </header>
+
+    <main class="main lab-quiet-eyebrows" data-menu-inert>
+      <header class="intro">
+        <h1 class="headline lab-enter" style="--i: 0">{cs.title}</h1>
+        <dl class="facts">
+          {
+            cs.meta.map((item, index) => (
+              <div class="fact lab-enter" style={`--i: ${index + 1}`}>
+                <dt class="t-mono muted">{item.label}</dt>
+                <dd>{item.value}</dd>
+              </div>
+            ))
+          }
+          <div class="fact lab-enter" style={`--i: ${cs.meta.length + 1}`}>
+            <dt class="t-mono muted">Length</dt>
+            <dd>{cs.readTime}, {cs.wordCount}</dd>
+          </div>
+        </dl>
+      </header>
+
+      {
+        cs.heroImage && (
+          <div class="band lab-enter rise" style={`background: ${cs.color}; --i: ${cs.meta.length + 2}`}>
+            <Image
+              src={cs.heroImage}
+              alt={cs.heroAlt}
+              widths={[800, 1200, 1600, 2000]}
+              sizes="(width >= 900px) calc(100vw - 380px), calc(100vw - 32px)"
+              loading="eager"
+              fetchpriority="high"
+            />
+          </div>
+        )
+      }
+
+      <article class="cs-body">
+        <Content components={components} />
+        <NextProject
+          href={`/work/${next.id}`}
+          title={next.data.cardTitle ?? next.data.heading ?? next.data.title}
+          tags={next.data.tags ?? [next.data.tag]}
+          client={next.data.client}
+          cover={next.data.heroImage ?? next.data.cover}
+        />
+      </article>
+    </main>
+  </div>
+</BaseLayout>
+
+<script>
+  import { trackSections } from './_track';
+
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('.toc-link')];
+  trackSections(
+    links.map((link) => link.dataset.section ?? ''),
+    (current) => {
+      links.forEach((link, i) => {
+        link.classList.toggle('current', i === current);
+        if (i === current) link.setAttribute('aria-current', 'true');
+        else link.removeAttribute('aria-current');
+      });
+    },
+  );
+</script>
+
+<style>
+  @media (prefers-reduced-motion: no-preference) {
+    .drawer {
+      animation: drawer-open var(--dur-drawer) var(--ease-drawer) 150ms backwards;
+    }
+  }
+
+  @keyframes drawer-open {
+    from {
+      opacity: 0;
+      transform: translateY(-8px);
+    }
+  }
+
+  .shell {
+    display: flex;
+    min-height: 100vh;
+  }
+
+  /* ---------- Sidebar: the site's own, with the drawer under Work ---------- */
+
+  .sidebar {
+    position: sticky;
+    top: 0;
+    align-self: flex-start;
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    width: var(--sidebar-width);
+    height: 100vh;
+    padding: var(--space-6) var(--space-4);
+    overflow-y: auto;
+  }
+
+  .bio-wrap {
+    margin-top: var(--space-2);
+  }
+
+  .nav-wrap {
+    margin-top: var(--space-5);
+    margin-bottom: var(--space-5);
+  }
+
+  .nav {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  .nav-link {
+    display: inline-flex;
+    align-items: center;
+    height: var(--nav-row);
+    color: var(--muted);
+    transition: color var(--dur-hover) var(--ease);
+  }
+
+  .nav-link .dash {
+    width: 0;
+    overflow: hidden;
+    opacity: 0;
+  }
+
+  .nav-link.active {
+    color: var(--ink);
+  }
+
+  .nav-link.active .dash {
+    width: auto;
+    padding-right: var(--space-2);
+    opacity: 1;
+  }
+
+  .nav-link:hover {
+    color: var(--ink);
+  }
+
+  /* The open study: its title, then its sections on a thin line */
+  .drawer {
+    margin: var(--space-2) 0 var(--space-3) var(--space-3);
+  }
+
+  .drawer-title {
+    max-width: 200px;
+    font-size: var(--size-body);
+    font-weight: var(--weight-medium);
+    line-height: 1.35;
+  }
+
+  .toc {
+    display: flex;
+    flex-direction: column;
+    margin-top: var(--space-2);
+    border-left: 1px solid var(--line);
+  }
+
+  .toc-link {
+    position: relative;
+    display: block;
+    padding: 2px 0 2px var(--space-3);
+    color: var(--muted);
+    font-size: var(--size-body);
+    transition: color var(--dur-hover) var(--ease);
+  }
+
+  /* The current section takes the line's ink, like the dash on the main links */
+  .toc-link::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -1px;
+    width: 1px;
+    background: var(--ink);
+    transform: scaleY(0);
+    transition: transform var(--dur-dash) var(--ease-out);
+  }
+
+  .toc-link.current,
+  .toc-link:hover {
+    color: var(--ink);
+  }
+
+  .toc-link.current::before {
+    transform: none;
+  }
+
+  .contact-wrap {
+    margin-top: auto;
+  }
+
+  .footer {
+    margin-top: var(--space-5);
+  }
+
+  .mobile-header {
+    display: none;
+  }
+
+  /* ---------- Page ---------- */
+
+  .main {
+    flex: 1;
+    min-width: 0;
+    max-width: 1120px;
+    /* Centered in the page area once it's wider than the content, as on the design system page */
+    margin-inline: auto;
+    padding: var(--space-6) var(--space-6) var(--space-9) var(--space-4);
+  }
+
+  .headline {
+    max-width: 24ch;
+    font-size: 2.25rem;
+    font-weight: var(--weight-medium);
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: var(--space-4);
+    margin-top: var(--space-7);
+    font-size: var(--size-body);
+  }
+
+  .fact dd {
+    margin-top: var(--space-1);
+  }
+
+  .band {
+    display: flex;
+    justify-content: center;
+    margin-top: var(--space-7);
+    padding: var(--space-8);
+    border-radius: 4px;
+  }
+
+  .band img {
+    width: auto;
+    height: auto;
+    max-height: 70vh;
+    object-fit: contain;
+  }
+
+  .cs-body {
+    margin-top: var(--space-5);
+  }
+
+  @media (width < 900px) {
+    .shell {
+      display: block;
+      padding: var(--space-4) var(--space-3);
+    }
+
+    .sidebar {
+      display: none;
+    }
+
+    .mobile-header {
+      display: block;
+      padding-right: var(--tap);
+    }
+
+    .main {
+      margin-top: var(--space-7);
+      margin-inline: 0;
+      padding: 0;
+    }
+
+    .headline {
+      font-size: 1.75rem;
+    }
+
+    .band {
+      padding: var(--space-4);
+    }
+  }
+</style>
