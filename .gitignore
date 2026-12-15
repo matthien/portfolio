@@ -25,3 +25,6 @@ pnpm-debug.log*
 
 # vercel
 .vercel/
+
+# Design experiments: local only, never deployed
+src/pages/lab/
