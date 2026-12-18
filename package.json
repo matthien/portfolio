@@ -20,11 +20,13 @@
     "@keystatic/core": "^0.6.10",
     "@vercel/analytics": "^2.0.1",
     "astro": "^7.4.13",
+    "howler": "^2.2.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@types/howler": "^2.2.13",
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",

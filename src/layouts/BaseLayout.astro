@@ -138,6 +138,22 @@ const shareUrl = new URL(share.src, Astro.site ?? site.url).href;
   </body>
 </html>
 
+<script>
+  // Play a click sound when a click lands on something interactive (a link,
+  // button, form control...), not on empty page. The listener sits on the
+  // document, which the ClientRouter keeps between navigations, and Astro
+  // runs this module once, so it's only ever added once.
+  import { Howl } from 'howler';
+  import clickUrl from '../assets/sounds/click.mp3?url';
+
+  const INTERACTIVE = 'a[href], button:not(:disabled), summary, label, input:not(:disabled), select:not(:disabled), [role="button"]';
+
+  const click = new Howl({ src: [clickUrl], volume: 0.3 });
+  document.addEventListener('click', (event) => {
+    if (event.target instanceof Element && event.target.closest(INTERACTIVE)) click.play();
+  });
+</script>
+
 <style>
   .shell {
     display: flex;
