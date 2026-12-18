@@ -22,6 +22,11 @@ export default defineConfig({
     '/rocket-pro-navigate': '/work/rocket-pro-navigate',
     '/classpass-design-system': '/work/classpass-design-system',
     '/genius': '/work/genius',
+    // There is no Work index page: the homepage is the list of work.
+    '/work': '/',
+    // Written up on the Pratt IXD blog, so it has no case study page here.
+    '/gutenberg-technology-ai': 'https://ixd.prattsi.org/2025/12/discovering-gutenberg-technologys-ai-tools/',
+    '/work/gutenberg-technology-ai': 'https://ixd.prattsi.org/2025/12/discovering-gutenberg-technologys-ai-tools/',
   },
 
   // Code in case studies is plain white on black, as on Framer
