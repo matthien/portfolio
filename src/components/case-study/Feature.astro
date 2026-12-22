@@ -1,7 +1,7 @@
 ---
 /*
  * A feature row, as on the Framer case studies: a bold title with its
- * description, and an image or video beside it. From 810px the text takes
+ * description, and an image or video beside it. From tablet width the text takes
  * 45% of the row, then a 48px gap and the media; on phones they stack,
  * also 48px apart.
  * Text and media line up at the top. The description is the slot.
@@ -14,7 +14,6 @@ interface Props {
   alt: string;
   ratio?: number;
   fit?: 'cover' | 'contain';
-  radius?: number;
 }
 
 const { title, ...media } = Astro.props;
@@ -41,7 +40,7 @@ const { title, ...media } = Astro.props;
     margin-top: 16px;
   }
 
-  @media (width >= 810px) {
+  @media (810px <= width < 900px), (width >= 1080px) {
     .feature {
       flex-direction: row;
       align-items: flex-start;

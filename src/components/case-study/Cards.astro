@@ -1,9 +1,9 @@
 ---
 /*
  * A row of panels, measured on the Framer site: #fafafa (or a tint), 32px
- * padding, 16px corners, 24px apart. `size="sm"` is the 16px / 8px version
+ * padding, square corners, 24px apart. `size="sm"` is the 16px-padding version
  * some case studies use. A card can carry a check ("yes") or cross ("no")
- * icon beside its title. The row stacks below 810px unless `stack` is false.
+ * icon beside its title. The row stacks on phones unless `stack` is false.
  * `outline` is the plain version: no fill, a 1px #222 line, the title in
  * body text centred in a 160px-tall card. `gap` overrides the 24px spacing.
  * `cols` lays the cards out as a grid, [phone, tablet, desktop] across,
@@ -131,12 +131,12 @@ const vars = [
 
   .lg .card {
     padding: 32px;
-    border-radius: 16px;
+    border-radius: var(--radius-none);
   }
 
   .sm .card {
     padding: 16px;
-    border-radius: 8px;
+    border-radius: var(--radius-none);
   }
 
   /* The line is drawn over the card, so it takes no space, as on Framer */
@@ -172,7 +172,7 @@ const vars = [
   }
 
   .body.muted {
-    color: var(--cs-ink-secondary);
+    color: var(--muted);
   }
 
   .icon {
@@ -189,7 +189,7 @@ const vars = [
     color: var(--cs-no);
   }
 
-  @media (width < 810px) {
+  @media (width < 810px), (900px <= width < 1080px) {
     .cards.stack {
       flex-direction: column;
     }
@@ -212,13 +212,13 @@ const vars = [
     grid-template-columns: repeat(var(--cols-m), minmax(0, 1fr));
   }
 
-  @media (width >= 810px) {
+  @media (810px <= width < 900px), (width >= 1080px) {
     .grid {
       grid-template-columns: repeat(var(--cols-t), minmax(0, 1fr));
     }
   }
 
-  @media (width >= 1200px) {
+  @media (width >= 1250px) {
     .grid {
       grid-template-columns: repeat(var(--cols-d), minmax(0, 1fr));
     }

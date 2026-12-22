@@ -58,8 +58,7 @@ const components = {
     schema: {
       pad: triple('Padding above and below'),
       gap: triple('Gap between blocks'),
-      tabletMax: optInt('Max width on tablets (px)'),
-      wideMax: optInt('Max width on wide screens (px)'),
+      tabletMax: optInt('Max width on tablets below 900px (px)'),
       textMax: optInt('Max text width (px)'),
     },
   }),
@@ -93,10 +92,8 @@ const components = {
         defaultValue: 'full',
       }),
       max: optInt('Max width (px)'),
-      radius: optInt('Corner radius (px)'),
       panel: fields.checkbox({ label: 'On a light grey panel' }),
       panelPadding: optInt('Panel padding (px)', 'Default 32'),
-      panelRadius: optInt('Panel corner radius (px)', 'Default 16'),
       crop: optText(
         'Advanced: per-breakpoint crop (JSON)',
         'Leave alone unless you know you need it.',
@@ -130,7 +127,6 @@ const components = {
       alt: altText,
       ratio: optNum('Aspect ratio (width ÷ height)'),
       fit,
-      radius: optInt('Corner radius (px)'),
     },
   }),
 
@@ -345,30 +341,14 @@ export default config({
           },
           { label: 'Button under the meta row' },
         ),
-        flushTop: fields.checkbox({ label: 'No space above the headline' }),
 
         // Layout
-        column: fields.select({
-          label: 'Body column',
-          options: [
-            { label: 'Fill', value: '' },
-            { label: 'Narrow', value: 'narrow' },
-          ],
-          defaultValue: '',
-        }),
-        sectionGap: triple('Next-project section gap'),
         paragraphGap: optInt('Space between paragraphs (px)', 'Default 16'),
         listGap: optInt('Space around lists (px)'),
 
-        // Next project card
-        next: optText('Next project slug', 'Defaults to the next by order.'),
-        nextMax: optInt('Next card max width (px)'),
-        client: optText('Client (on other pages’ next card)'),
-        cardTitle: optText('Title on other pages’ next card'),
-        tags: fields.array(fields.text({ label: 'Tag' }), {
-          label: 'Chips on the next card',
-          itemLabel: (p) => p.value,
-        }),
+        // Home card and sidebar
+        client: optText('Client (shown on the Home card on hover)'),
+        navTitle: optText('Short name in the sidebar', 'Under Work. Defaults to the title; keep it to one line.'),
 
         content: fields.mdx({
           label: 'Content',

@@ -45,21 +45,19 @@ const work = defineCollection({
       /** Shown above the headline, e.g. "8m read" and "882 words". Worked out from the text if left out. */
       readTime: z.string().optional(),
       wordCount: z.string().optional(),
-      /** Image in the colored panel below the headline. Falls back to `cover`. */
+      /** Image in the colored hero panel. Falls back to `cover`. */
       heroImage: image().optional(),
       heroAlt: z.string().optional(),
-      /** The panel's color. Without one the image runs bare at full width. */
+      /** The hero panel's color. Without one the image fills the hero, cropped. */
       heroBand: z.string().optional(),
       /** The panel's fixed height in px from 1440px wide up. Below that the image sets it. */
       heroBandHeight: z.number().int().optional(),
       /** "desktop" fixes the panel's height from 1200px instead of 1440px. */
       heroBandFrom: z.enum(['desktop']).optional(),
       /**
-       * A bare hero image's height in px, [phone, tablet, desktop], where
-       * Framer fixes it; the image is cropped to fill.
+       * A bare hero image's height in px, [phone, tablet (810px+), desktop
+       * (1200px+)], where Framer fixes it; the image is cropped to fill.
        */
-      /** Drop the 64px above the headline, as some Framer case studies do. */
-      flushTop: z.boolean().optional(),
       heroHeights: z.tuple([z.number(), z.number(), z.number()]).optional(),
       /**
        * A video in place of the hero image: a YouTube embed URL, on a light grey
@@ -73,31 +71,14 @@ const work = defineCollection({
       heroRatio: z.number().optional(),
       /** A full-width pill link under the meta row. */
       heroCta: z.object({ label: z.string(), href: z.string().url() }).optional(),
-      /** The case study the "Next project" card links to. Defaults to the next by `order`. */
-      next: z.string().optional(),
-      /** Width cap in px on the "Next project" card from 1440px wide. */
-      nextMax: z.number().int().optional(),
-      /**
-       * Body column width. "fill" (the default) runs it the full row. "narrow"
-       * is 720px on tablets and 840px from 1440px, as some Framer case studies are.
-       */
-      column: z.enum(['fill', 'narrow']).optional(),
-      /**
-       * The page's usual gap between blocks in a section, [phone, tablet,
-       * desktop] in px, where it isn't Framer's usual 48. The converter sets
-       * each section's own gap; this one is for the "Next project" section.
-       */
-      sectionGap: z.tuple([z.number(), z.number(), z.number()]).optional(),
       /** Space between consecutive paragraphs in px. Framer's usual is 16. */
       paragraphGap: z.number().int().optional(),
       /** Space in px above and below a list that runs on from the text around it. */
       listGap: z.number().int().optional(),
-      /** Client line on the "Next project" card, e.g. "Rocket Mortgage". */
+      /** The client, rolled in over the tag on the Home card, e.g. "Rocket Mortgage". */
       client: z.string().optional(),
-      /** Title on other pages' "Next project" card. Defaults to `heading`, then `title`. */
-      cardTitle: z.string().optional(),
-      /** Chips on the "Next project" card. Defaults to `tag`. */
-      tags: z.array(z.string()).optional(),
+      /** Short name in the sidebar, under Work, where `title` would wrap. Defaults to `title`. */
+      navTitle: z.string().optional(),
       /**
        * An outside page the homepage card opens in a new tab, for work
        * written up elsewhere. Such entries get no case study page.

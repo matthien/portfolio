@@ -1,0 +1,291 @@
+---
+/*
+ * "On this page": a short line per section, fixed to the right edge of a
+ * case study and centred on screen, on desktop only (1200px and up; not on
+ * tablets or phones). The current section's
+ * line is longer and black. Hovering or focusing the lines opens a panel
+ * over them listing the sections by their eyebrows; the current one gets the
+ * same dash as the sidebar's active link. The lines stay off screen while
+ * the hero is in view: once it has scrolled away they slide in one by one,
+ * top first, and scrolling back onto it sends them out again, bottom first.
+ */
+interface Props {
+  sections: { id: string; label: string }[];
+}
+
+const { sections } = Astro.props;
+---
+
+<nav class="cs-rail" aria-label="On this page" data-rail>
+  <div class="lines" aria-hidden="true">
+    {
+      sections.map((section, index) => (
+        <span class="line" data-line={section.id} style={`--n: ${index}; --n-back: ${sections.length - 1 - index}`} />
+      ))
+    }
+  </div>
+  <div class="panel">
+    <ul class="links" role="list">
+      {
+        sections.map((section) => (
+          <li>
+            <a class="rail-link" href={`#${section.id}`} data-section={section.id}>
+              <span class="dash" aria-hidden="true">–</span>
+              {section.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</nav>
+
+<script>
+  /*
+   * Set up on every page load, including the in-place navigations of the
+   * ClientRouter; the previous page's listeners are removed first.
+   */
+  let controller: AbortController | undefined;
+
+  function initRail() {
+    controller?.abort();
+    const rail = document.querySelector<HTMLElement>('[data-rail]');
+    if (!rail) return;
+    controller = new AbortController();
+    const { signal } = controller;
+
+    const links = [...rail.querySelectorAll<HTMLAnchorElement>('.rail-link')];
+    const lines = [...rail.querySelectorAll<HTMLElement>('.line')];
+    const targets = links.map((link) => document.getElementById(link.dataset.section ?? ''));
+
+    /* Scroll-spy: the last section whose eyebrow has reached near the top. At
+       the very bottom of the page, the last section, which may be too short
+       to get there. */
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      let current = 0;
+      targets.forEach((target, i) => {
+        if (target && target.getBoundingClientRect().top <= 96) current = i;
+      });
+      const root = document.documentElement;
+      if (scrollY > 0 && Math.ceil(scrollY + innerHeight) >= root.scrollHeight - 2) current = targets.length - 1;
+      links.forEach((link, i) => {
+        link.classList.toggle('current', i === current);
+        if (i === current) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+      });
+      lines.forEach((line, i) => line.classList.toggle('current', i === current));
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener('scroll', schedule, { passive: true, signal });
+    window.addEventListener('resize', schedule, { signal });
+
+    /* Open on hover or focus. On leave, wait a moment before closing so the
+       panel doesn't flicker when the pointer slips off its edge. */
+    let closeTimer: number | undefined;
+    const delay = parseFloat(getComputedStyle(rail).getPropertyValue('--rail-close-delay')) || 200;
+    const open = () => {
+      window.clearTimeout(closeTimer);
+      rail.classList.add('open');
+    };
+    const close = (wait: boolean) => {
+      window.clearTimeout(closeTimer);
+      if (rail.matches(':focus-within')) return;
+      if (wait) closeTimer = window.setTimeout(() => rail.classList.remove('open'), delay);
+      else rail.classList.remove('open');
+    };
+    /* Show the lines once the hero is entirely out of view. A page
+       without a hero shows them straight away. */
+    const hero = document.querySelector('.hero-media');
+    if (hero) {
+      const observer = new IntersectionObserver(([entry]) => {
+        const shown = !entry.isIntersecting;
+        rail.classList.toggle('shown', shown);
+        if (!shown) close(false);
+      });
+      observer.observe(hero);
+      signal.addEventListener('abort', () => observer.disconnect());
+    } else {
+      rail.classList.add('shown');
+    }
+
+    rail.addEventListener('pointerenter', open, { signal });
+    rail.addEventListener('pointerleave', () => close(true), { signal });
+    rail.addEventListener('focusin', open, { signal });
+    rail.addEventListener('focusout', (event) => {
+      if (!rail.contains(event.relatedTarget as Node | null)) {
+        window.clearTimeout(closeTimer);
+        if (!rail.matches(':hover')) rail.classList.remove('open');
+      }
+    }, { signal });
+
+    /* Glide to the section, unless the visitor prefers less motion. Each
+       eyebrow's scroll-margin-top keeps it a little below the top. */
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    links.forEach((link, i) => {
+      link.addEventListener('click', (event) => {
+        const target = targets[i];
+        if (!target) return;
+        event.preventDefault();
+        target.scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth' });
+        history.replaceState(history.state, '', link.hash);
+      }, { signal });
+    });
+  }
+
+  initRail();
+  document.addEventListener('astro:after-swap', initRail);
+</script>
+
+<style>
+  .cs-rail {
+    position: fixed;
+    top: 50%;
+    right: var(--space-4);
+    z-index: var(--z-rail);
+    transform: translateY(-50%);
+  }
+
+  /* A little padding so the lines are easier to land on */
+  .lines {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--space-2);
+    padding-block: var(--space-2);
+    transition: opacity var(--dur-hover) var(--ease);
+  }
+
+  /*
+   * Off screen until the hero has scrolled away (.shown): each line waits
+   * its turn, top first on the way in and bottom first on the way out.
+   */
+  .line {
+    display: block;
+    width: var(--rail-line-w);
+    height: var(--rail-line-h);
+    background: var(--muted);
+    opacity: 0;
+    transform: translateX(calc(100% + var(--space-4)));
+    transition:
+      width var(--dur-hover) var(--ease),
+      background-color var(--dur-hover) var(--ease),
+      transform var(--dur-rail-line) var(--ease-out) calc(var(--n-back) * var(--rail-stagger)),
+      opacity var(--dur-rail-line) var(--ease-out) calc(var(--n-back) * var(--rail-stagger));
+  }
+
+  .cs-rail.shown .line {
+    opacity: 1;
+    transform: none;
+    transition-delay: 0s, 0s, calc(var(--n) * var(--rail-stagger)), calc(var(--n) * var(--rail-stagger));
+  }
+
+  /* Out of view, the rail doesn't catch the pointer; focus still opens the panel */
+  .cs-rail:not(.shown) {
+    pointer-events: none;
+  }
+
+  .line.current {
+    width: var(--rail-line-w-current);
+    background: var(--ink);
+  }
+
+  /*
+   * The panel sits over the lines, centred on them, its right edge 8px past
+   * theirs. It stays in the tab order while closed (transparent, and not
+   * catching the pointer), so focusing a link opens it.
+   */
+  .panel {
+    position: absolute;
+    top: 50%;
+    right: calc(-1 * var(--space-2));
+    width: var(--rail-panel-w);
+    padding: var(--space-3);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-none);
+    background: var(--bg);
+    box-shadow: var(--rail-shadow);
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(var(--space-2), -50%);
+    transition:
+      opacity var(--dur-hover) var(--ease),
+      transform var(--dur-hover) var(--ease);
+  }
+
+  .cs-rail.open .panel {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translate(0, -50%);
+  }
+
+  .cs-rail.open .lines {
+    opacity: 0;
+  }
+
+  .links {
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* The current link gets a dash and shifts right, like the sidebar's active link */
+  .rail-link {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    padding: var(--space-1) var(--space-2);
+    color: var(--muted);
+    font-family: var(--font-sans);
+    font-size: var(--size-link);
+    line-height: var(--leading);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    transition:
+      color var(--dur-hover) var(--ease),
+      padding-left var(--dur-hover) var(--ease);
+  }
+
+  .dash {
+    position: absolute;
+    left: var(--space-2);
+    opacity: 0;
+    transition: opacity var(--dur-hover) var(--ease);
+  }
+
+  .rail-link:hover,
+  .rail-link.current {
+    color: var(--ink);
+  }
+
+  .rail-link.current {
+    padding-left: var(--space-4);
+  }
+
+  .rail-link.current .dash {
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .panel,
+    .cs-rail.open .panel {
+      transform: translate(0, -50%);
+    }
+
+    /* The lines just fade, all together */
+    .line,
+    .cs-rail.shown .line {
+      transform: none;
+      transition-delay: 0s;
+    }
+  }
+
+  @media (width < 1200px) {
+    .cs-rail {
+      display: none;
+    }
+  }
+</style>

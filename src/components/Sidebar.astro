@@ -1,5 +1,6 @@
 ---
-import { site } from '../lib/site';
+import { getCollection } from 'astro:content';
+import { site, navWithWork } from '../lib/site';
 import Bio from './Bio.astro';import ContactLinks from './ContactLinks.astro';
 import NavLinks from './NavLinks.astro';
 
@@ -10,6 +11,14 @@ interface Props {
 }
 
 const { pathname, theme } = Astro.props;
+
+/* The case studies, in the Home grid's order, listed under Work by their
+   short names. Work written up elsewhere (`link`) has no page here, so it
+   isn't listed. */
+const work = (await getCollection('work'))
+  .filter((entry) => !entry.data.link)
+  .sort((a, b) => a.data.order - b.data.order)
+  .map((entry) => ({ label: entry.data.navTitle ?? entry.data.title, href: `/work/${entry.id}` }));
 ---
 
 <aside class="sidebar" data-theme={theme} transition:persist="sidebar">
@@ -18,7 +27,7 @@ const { pathname, theme } = Astro.props;
     <Bio />
   </div>
   <div class="nav-wrap">
-    <NavLinks pathname={pathname} variant="sidebar" />
+    <NavLinks pathname={pathname} variant="sidebar" items={navWithWork(work)} />
   </div>
   <div class="contact-wrap">
     <ContactLinks variant="sidebar" />
@@ -32,8 +41,8 @@ const { pathname, theme } = Astro.props;
   /*
    * The sidebar is kept across navigations rather than re-rendered, so after
    * each one its current-page link (dash and aria-current) and its theme are
-   * updated here to match the new page, and Thoughtscape's subpage links
- * shown or hidden.
+   * updated here to match the new page, and the subpage links (the case
+   * studies under Work, Thoughtscape's Design System) shown or hidden.
    *
    * The theme is switched only once the sidebar is back on the page. Astro
    * moves it into the new page, and a CSS transition can't start on an
@@ -46,21 +55,28 @@ const { pathname, theme } = Astro.props;
     const sidebar = document.querySelector<HTMLElement>('.sidebar');
     if (!sidebar) return;
 
-    sidebar.querySelectorAll<HTMLAnchorElement>('.nav-link').forEach((link) => {
+    const links = [...sidebar.querySelectorAll<HTMLAnchorElement>('.nav-link')];
+    const items = links.map((link) => ({
+      label: '',
+      href: link.getAttribute('href') ?? '',
+      sub: Boolean(link.closest('[data-sub]')),
+    }));
+
+    links.forEach((link) => {
       const href = link.getAttribute('href') ?? '';
       link.classList.toggle('active', isActive(href, location.pathname));
-      if (isCurrent(href, location.pathname)) link.setAttribute('aria-current', 'page');
+      if (isCurrent(href, location.pathname, items)) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
     });
 
-    // Subpage links (Thoughtscape's Design System) open and close with their section.
+    // Subpage links open and close with their section.
     sidebar.querySelectorAll<HTMLElement>('[data-sub]').forEach((item) => {
-      const open = isSubOpen(item.dataset.sub ?? '', location.pathname);
+      const open = isSubOpen(item.dataset.sub ?? '', location.pathname, items);
       if (item.classList.contains('open') === open) return;
       // Settle its current state first (as with the theme below), or the
       // drawer jumps open instead of sliding.
       void getComputedStyle(item).gridTemplateRows;
-      void getComputedStyle(item.querySelector('.nav-link')!).transform;
+      void getComputedStyle(item.querySelector('.sub-list')!).transform;
       item.classList.toggle('open', open);
       item.inert = !open;
     });

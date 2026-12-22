@@ -24,7 +24,9 @@ interface Props {
   fullBleed?: boolean;
   /** "mat" switches the whole page to Thoughtscape's dark mat colors (see tokens.css). */
   theme?: 'light' | 'mat';
-  /** No sidebar, mobile header or menu: the page draws its own (case studies). */
+  /** Leave the name off the top of the page on mobile (case studies, which keep just the menu button). */
+  hideMobileHeader?: boolean;
+  /** No sidebar, mobile header or menu: the page draws its own (the local lab prototypes). */
   bare?: boolean;
   /**
    * The picture shown when the page is shared (LinkedIn, iMessage, Slack...).
@@ -43,6 +45,7 @@ const {
   compactMobileTop = false,
   fullBleed = false,
   theme = 'light',
+  hideMobileHeader = false,
   bare = false,
   image = defaultShareImage,
   imageCrop,
@@ -60,13 +63,12 @@ const shareUrl = new URL(share.src, Astro.site ?? site.url).href;
 
 <!doctype html>
 <!--
-  Pages with the sidebar (Work, About, Thoughtscape) navigate between each
-  other without a full reload, so the sidebar stays on screen and can fade
-  between the light and dark (mat) themes (see Sidebar.astro). The page
-  content still swaps instantly, as before: no cross-fade (animate="none",
-  and fallback="swap" in browsers without view transitions). Case studies
-  (bare) don't load the router, so links to and from them are ordinary page
-  loads.
+  Every page has the sidebar and navigates to the others without a full
+  reload, so the sidebar stays on screen and can fade between the light and
+  dark (mat) themes (see Sidebar.astro). The page content still swaps
+  instantly, as before: no cross-fade (animate="none", and fallback="swap"
+  in browsers without view transitions). Bare pages don't load the router,
+  so links to and from them are ordinary page loads.
 -->
 <html
   lang="en"
@@ -114,16 +116,18 @@ const shareUrl = new URL(share.src, Astro.site ?? site.url).href;
     <div class="shell">
       <Sidebar pathname={pathname} theme={theme} />
 
-      <header class="mobile-header" data-menu-inert>
-        <p class="t-mobile-header"><a class="home-link" href="/">{site.name}</a></p>
-        {
-          showMobileBio && (
-            <div class="mobile-bio">
-              <Bio />
-            </div>
-          )
-        }
-      </header>
+      {
+        !hideMobileHeader && (
+          <header class="mobile-header" data-menu-inert>
+            <p class="t-mobile-header"><a class="home-link" href="/">{site.name}</a></p>
+            {showMobileBio && (
+              <div class="mobile-bio">
+                <Bio />
+              </div>
+            )}
+          </header>
+        )
+      }
 
       <MobileMenu pathname={pathname} />
 

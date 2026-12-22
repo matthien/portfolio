@@ -61,7 +61,7 @@ const { src, alt, width, height, quotes } = Astro.props;
     background: #000000;
   }
 
-  @media (width >= 810px) {
+  @media (810px <= width < 900px), (width >= 1080px) {
     .aside {
       flex-direction: row;
     }

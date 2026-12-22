@@ -13,8 +13,8 @@
   --font-mono: "Geist Mono", ui-monospace, Menlo, monospace;
   /* Names and titles: the site name, Home card titles, case study headlines */
   --font-serif: "Source Serif 4", Georgia, serif;
-  /* Source Serif 4 looks smaller than Geist at the same size; serif text is set this much larger */
-  --serif-scale: 1.05;
+  /* Serif text is set at exactly the size of the style it replaces */
+  --serif-scale: 1;
 
   /* Every text style uses line-height 1.5 */
   --leading: 1.5;
@@ -125,31 +125,50 @@
   --hover-shadow: 0 12px 28px rgba(0, 0, 0, 0.2);
 
   /* Stacking */
+  --z-rail: 40;
   --z-menu: 50;
   --z-menu-button: 60;
   --z-cursor: 70;
 
   /*
-   * Case study pages. These match the case studies on the Framer site, which
-   * use their own type scale and colors. Breakpoints there: tablet 810px,
-   * desktop 1200px, wide 1440px.
+   * Case study pages. Body text, mono labels and secondary text use the Home
+   * styles above (--size-body, --size-pill with --tag-ink, --muted), apart
+   * from the reading time row (--cs-ink-secondary); these
+   * add the headings, surfaces and layout the case studies need. Their
+   * components step at 810px, 1200px and 1440px.
    */
   --cs-size-display: 2.5rem;
+  --cs-tracking-display: -0.01em;
+  --cs-leading-display: 1.2;
   --cs-size-heading: 1.75rem;
   --cs-size-lead: 1.15rem;
-  --cs-size-body: 1rem;
-  --cs-size-label: 0.8rem;
+  --cs-size-body: var(--size-body);
+  /* Code blocks keep their own size */
+  --cs-size-code: 1rem;
+  /* The reading time row above the headline */
   --cs-ink-secondary: rgba(117, 117, 117, 0.75);
-  --cs-ink-secondary-solid: #757575;
-  --cs-ink-tertiary: #a3a3a3;
   --cs-surface-raised: #fafafa;
   --cs-surface-subtle: #f5f5f5;
   --cs-divider: #cccccc;
   --cs-yes: #2d6338;
   --cs-no: #7a2727;
-  --cs-row-max: 1200px;
-  --cs-column-max: 720px;
   --cs-text-max: 800px;
+  /* Header and body column, centred in the space beside the sidebar */
+  --cs-column: 924px;
+  /* A YouTube hero (Rocket Pro Navigate) is never taller than this */
+  --cs-embed-max: 80vh;
+
+  /* "On this page" rail, fixed to the right edge of case studies on desktop (1200px and up) */
+  --rail-line-h: 2px;
+  --rail-line-w: 16px;
+  --rail-line-w-current: 24px;
+  --rail-panel-w: 248px;
+  --rail-shadow: 0 8px 28px rgba(0, 0, 0, 0.08);
+  /* Wait this long after the pointer leaves before closing, so it doesn't flicker */
+  --rail-close-delay: 200ms;
+  /* The lines slide in from the right edge one by one, this far apart, once the hero is out of view */
+  --dur-rail-line: 400ms;
+  --rail-stagger: 40ms;
 }
 
 /*

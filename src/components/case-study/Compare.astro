@@ -2,7 +2,7 @@
 /*
  * Two versions of a passage side by side, as on the Genius case study: the
  * first on the light grey panel, the second on a darker one, each with a
- * small mono label. 16px apart, side by side from 810px, each only as tall
+ * small mono label. 16px apart, side by side from tablet width, each only as tall
  * as its text. Stacked on phones, each is at most 480px wide.
  */
 interface Props {
@@ -39,7 +39,7 @@ const { before, after, beforeLabel = 'Original', afterLabel = 'Rewritten' } = As
     gap: 10px;
     max-width: 480px;
     padding: 32px;
-    border-radius: 16px;
+    border-radius: var(--radius-none);
     background: var(--cs-surface-raised);
   }
 
@@ -48,14 +48,14 @@ const { before, after, beforeLabel = 'Original', afterLabel = 'Rewritten' } = As
   }
 
   .label {
-    color: rgba(0, 0, 0, 0.5);
+    color: var(--tag-ink);
     font-family: var(--font-mono);
-    font-size: var(--cs-size-label);
-    font-weight: 500;
+    font-size: var(--size-pill);
+    font-weight: var(--weight-regular);
     text-transform: uppercase;
   }
 
-  @media (width >= 810px) {
+  @media (810px <= width < 900px), (width >= 1080px) {
     .compare {
       flex-direction: row;
       align-items: flex-start;

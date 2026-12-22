@@ -1,38 +1,61 @@
 ---
-import { nav, isActive, isCurrent, isSubOpen } from '../lib/site';
+import { nav, isActive, isCurrent, isSubOpen, type NavItem } from '../lib/site';
 
 interface Props {
   pathname: string;
   variant: 'sidebar' | 'menu';
+  /** The links to list. Defaults to the main nav; the sidebar adds the case studies. */
+  items?: readonly NavItem[];
 }
 
-const { pathname, variant } = Astro.props;
+const { pathname, variant, items = nav } = Astro.props;
+
+/* Consecutive `sub` links share one drawer under the link before them */
+type Row = { link: NavItem } | { subs: NavItem[] };
+const rows = items.reduce<Row[]>((list, item) => {
+  const last = list.at(-1);
+  if (!item.sub) list.push({ link: item });
+  else if (last && 'subs' in last) last.subs.push(item);
+  else list.push({ subs: [item] });
+  return list;
+}, []);
+
+const linkFor = (item: NavItem) => ({
+  active: isActive(item.href, pathname),
+  current: isCurrent(item.href, pathname, items),
+});
 ---
 
 <nav aria-label="Main">
   <ul class:list={['nav', variant]} role="list">
     {
-      nav.map((item) => {
-        const active = isActive(item.href, pathname);
-        const open = item.sub && isSubOpen(item.href, pathname);
-        const link = (
-          <a
-            class:list={['nav-link', 't-link', { active }]}
-            href={item.href}
-            aria-current={isCurrent(item.href, pathname) ? 'page' : undefined}
-            data-menu-link={variant === 'menu' ? '' : undefined}
-          >
-            <span class="dash-wrap" aria-hidden="true">
-              <span class="dash">–</span>
-            </span>
-            {item.label}
-          </a>
-        );
-        if (!item.sub) return <li>{link}</li>;
-        // Hidden subpage links are inert, so Tab and screen readers skip them.
+      rows.map((row) => {
+        const link = (item: NavItem) => {
+          const { active, current } = linkFor(item);
+          return (
+            <a
+              class:list={['nav-link', 't-link', { active }]}
+              href={item.href}
+              aria-current={current ? 'page' : undefined}
+              data-menu-link={variant === 'menu' ? '' : undefined}
+            >
+              <span class="dash-wrap" aria-hidden="true">
+                <span class="dash">–</span>
+              </span>
+              <span class="label">{item.label}</span>
+            </a>
+          );
+        };
+        if ('link' in row) return <li>{link(row.link)}</li>;
+        // One drawer for the group. Hidden, it is inert, so Tab and screen readers skip its links.
+        const open = isSubOpen(row.subs[0].href, pathname, items);
         return (
-          <li class:list={['sub', { open }]} data-sub={item.href} inert={!open}>
-            <div class="sub-inner">{link}</div>
+          <li class:list={['sub', { open }]} data-sub={row.subs[0].href} inert={!open}>
+            <div class="sub-inner">
+              <ul class="sub-list" role="list">
+                {row.subs.map((item) => <li>{link(item)}</li>)}
+              </ul>
+            </div>
           </li>
         );
       })
@@ -57,11 +80,12 @@ const { pathname, variant } = Astro.props;
   }
 
   /*
-   * Subpages (Thoughtscape's Design System) sit indented under their parent and
-   * only show while its section is open. Opening works like a drawer: the
-   * row grows from 0 tall while the link slides down out from under the
-   * link above, so it's revealed top to bottom. Closed, the row also takes
-   * back the gap above it.
+   * Subpages (the case studies under Work, Thoughtscape's Design System) sit
+   * indented under their parent and only show while its section is open.
+   * Each parent's subpages share one drawer: the row grows from 0 tall while
+   * the whole list slides down out from under the link above, so it's
+   * revealed top to bottom, the same with one link or five. Closed, the row
+   * also takes back the gap above it.
    */
   .sub {
     display: grid;
@@ -88,22 +112,29 @@ const { pathname, variant } = Astro.props;
     overflow: visible;
   }
 
-  .sub .nav-link {
+  .sub-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--nav-gap);
     transform: translateY(-100%);
-    transition:
-      color var(--dur-hover) var(--ease),
-      transform var(--dur-drawer) var(--ease-drawer);
+    transition: transform var(--dur-drawer) var(--ease-drawer);
   }
 
-  .sub.open .nav-link {
+  .sub.open .sub-list {
     transform: none;
   }
 
   .nav-link {
     display: inline-flex;
     align-items: center;
+    max-width: 100%;
     color: var(--muted);
     transition: color var(--dur-hover) var(--ease);
+  }
+
+  /* A case study title too long for the sidebar wraps, its lines lined up after the dash */
+  .label {
+    min-width: 0;
   }
 
   /*
@@ -147,6 +178,7 @@ const { pathname, variant } = Astro.props;
 
   @media (prefers-reduced-motion: reduce) {
     .sub,
+    .sub-list,
     .nav-link,
     .dash-wrap,
     .dash {
@@ -154,8 +186,10 @@ const { pathname, variant } = Astro.props;
     }
   }
 
+  /* One row per line of text; the dash sits on the first line */
   .sidebar .nav-link {
-    height: var(--nav-row);
+    align-items: flex-start;
+    min-height: var(--nav-row);
   }
 
   .menu .nav-link {

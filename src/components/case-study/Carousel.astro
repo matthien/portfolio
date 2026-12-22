@@ -1,14 +1,14 @@
 ---
 /*
- * Images in a row that scrolls sideways, with round previous / next buttons
+ * Images in a row that scrolls sideways, with square previous / next buttons
  * over it (40px, 20px in from the edges), as Framer's carousel component.
  * Each button fades out at its end of the row. Slides are 10px apart.
  *
  * Two looks, both measured on the Genius case study:
- * - `panel`: on a light grey panel (32px padding, 16px corners), each slide
+ * - `panel`: on a light grey panel (32px padding), each slide
  *   the panel's inner width at the image's own proportions.
  * - `height` [phone, tablet, desktop] in px: a box that tall with 10px
- *   padding, each slide its width (or `slideWidth` px from 1200px) at the
+ *   padding, each slide its width (or `slideWidth` px on desktop) at the
  *   image's proportions, centred and cut off where it's taller than the box.
  */
 import { Image } from 'astro:assets';
@@ -69,37 +69,51 @@ const chevron = 'M17.5 12.5 25 20l-7.5 7.5';
 </div>
 
 <script>
-  /* Without JavaScript the row still scrolls by hand; the buttons need it */
-  for (const viewport of document.querySelectorAll<HTMLElement>('.carousel .viewport')) {
-    const track = viewport.querySelector<HTMLElement>('.track')!;
-    const prev = viewport.querySelector<HTMLButtonElement>('.prev')!;
-    const next = viewport.querySelector<HTMLButtonElement>('.next')!;
-    const step = () => {
-      const slide = track.querySelector<HTMLElement>('.slide')!;
-      return slide.getBoundingClientRect().width + 10;
-    };
-    /* The end is the last slide's start, or as far as the row scrolls if that's sooner */
-    const update = () => {
-      const first = track.firstElementChild as HTMLElement;
-      const last = track.lastElementChild as HTMLElement;
-      const end = Math.min(track.scrollWidth - track.clientWidth, last.offsetLeft - first.offsetLeft);
-      prev.classList.toggle('off', track.scrollLeft <= 1);
-      next.classList.toggle('off', track.scrollLeft >= end - 1);
-    };
-    prev.hidden = false;
-    next.hidden = false;
-    prev.addEventListener('click', () => track.scrollBy({ left: -step() }));
-    next.addEventListener('click', () => track.scrollBy({ left: step() }));
-    track.addEventListener('scroll', update, { passive: true });
-    window.addEventListener('resize', update);
-    update();
+  /*
+   * Without JavaScript the row still scrolls by hand; the buttons need it.
+   * Set up again after each in-place navigation (ClientRouter), where this
+   * script doesn't run again; the previous page's resize listener goes.
+   */
+  let controller: AbortController | undefined;
+
+  function initCarousels() {
+    controller?.abort();
+    controller = new AbortController();
+    const { signal } = controller;
+    for (const viewport of document.querySelectorAll<HTMLElement>('.carousel .viewport')) {
+      const track = viewport.querySelector<HTMLElement>('.track')!;
+      const prev = viewport.querySelector<HTMLButtonElement>('.prev')!;
+      const next = viewport.querySelector<HTMLButtonElement>('.next')!;
+      const step = () => {
+        const slide = track.querySelector<HTMLElement>('.slide')!;
+        return slide.getBoundingClientRect().width + 10;
+      };
+      /* The end is the last slide's start, or as far as the row scrolls if that's sooner */
+      const update = () => {
+        const first = track.firstElementChild as HTMLElement;
+        const last = track.lastElementChild as HTMLElement;
+        const end = Math.min(track.scrollWidth - track.clientWidth, last.offsetLeft - first.offsetLeft);
+        prev.classList.toggle('off', track.scrollLeft <= 1);
+        next.classList.toggle('off', track.scrollLeft >= end - 1);
+      };
+      prev.hidden = false;
+      next.hidden = false;
+      prev.addEventListener('click', () => track.scrollBy({ left: -step() }));
+      next.addEventListener('click', () => track.scrollBy({ left: step() }));
+      track.addEventListener('scroll', update, { passive: true });
+      window.addEventListener('resize', update, { signal });
+      update();
+    }
   }
+
+  initCarousels();
+  document.addEventListener('astro:after-swap', initCarousels);
 </script>
 
 <style>
   .panel {
     padding: 32px;
-    border-radius: 16px;
+    border-radius: var(--radius-none);
     background: var(--cs-surface-raised);
   }
 
@@ -155,7 +169,7 @@ const chevron = 'M17.5 12.5 25 20l-7.5 7.5';
     height: 40px;
     padding: 0;
     border: 0;
-    border-radius: 40px;
+    border-radius: var(--radius-none);
     background: rgba(0, 0, 0, 0.2);
     cursor: pointer;
     translate: 0 -50%;
@@ -189,19 +203,20 @@ const chevron = 'M17.5 12.5 25 20l-7.5 7.5';
     }
   }
 
-  @media (width >= 810px) {
+  @media (810px <= width < 900px), (width >= 1080px) {
     .framed {
       height: var(--h-t);
     }
   }
 
-  @media (width >= 1200px) {
+  @media (width >= 1250px) {
     .framed {
       height: var(--h-d);
     }
 
+    /* Never wider than the row, which is narrower beside the sidebar */
     .framed .slide {
-      width: var(--slide-d, 100%);
+      width: min(var(--slide-d, 100%), 100%);
     }
   }
 </style>

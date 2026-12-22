@@ -28,3 +28,6 @@ pnpm-debug.log*
 
 # Design experiments: local only, never deployed
 src/pages/lab/
+
+# Design audit notes: local only
+DISCREPANCIES.md

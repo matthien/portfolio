@@ -1,9 +1,9 @@
 ---
 /*
  * Numbered step cards, as on the Genius case study: a grid of grey panels
- * (16px padding, 16px corners, 16px apart), as many across as fit at 200px
+ * (16px padding, square corners, 16px apart), as many across as fit at 200px
  * or wider on phones, as Framer's grid does (one on most), and always four
- * from 810px. Each has a small mono number, a bold title and a line of body.
+ * from tablet width. Each has a small mono number, a bold title and a line of body.
  */
 interface Props {
   items: { title: string; body: string }[];
@@ -36,15 +36,16 @@ const { items } = Astro.props;
     flex-direction: column;
     gap: 8px;
     padding: 16px;
-    border-radius: 16px;
+    border-radius: var(--radius-none);
     background: var(--cs-surface-raised);
   }
 
   .num {
-    color: rgba(0, 0, 0, 0.5);
+    color: var(--tag-ink);
     font-family: var(--font-mono);
-    font-size: var(--cs-size-label);
-    font-weight: 500;
+    font-size: var(--size-pill);
+    font-weight: var(--weight-regular);
+    text-transform: uppercase;
   }
 
   .title {
@@ -52,7 +53,7 @@ const { items } = Astro.props;
     font-weight: 600;
   }
 
-  @media (width >= 810px) {
+  @media (810px <= width < 900px), (width >= 1080px) {
     .steps {
       grid-template-columns: repeat(4, minmax(0, 1fr));
     }

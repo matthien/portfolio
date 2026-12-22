@@ -8,20 +8,20 @@
  * each asset in: the box keeps the ratio and the asset is cropped ("cover")
  * or letterboxed ("contain") inside it. `height` instead fixes the box at
  * that many px tall at every width. Without either, the asset shows at its
- * own proportions. `tabletHeight` fixes the height from 810px only; below
+ * own proportions. `tabletHeight` fixes the height from tablet width only; below
  * that the asset shows at its own proportions.
  *
- * `crop` is for boxes Framer sizes separately at each breakpoint, [phone,
- * tablet (810px+), desktop (1200px+), wide (1440px+)]; a three-item list
+ * `crop` is for boxes Framer sizes separately at each breakpoint (see
+ * .cs-section in global.css for where they start), [phone,
+ * tablet, desktop, wide (1440px+)]; a three-item list
  * keeps the desktop value from 1440px. `height` fixes the box in px and
  * `ratio` sizes it by width / height; the image is centred in it at its own
  * proportions, `width` px wide (the box's width without one), and anything
  * outside the box is cut off. Where a breakpoint has neither height nor
  * ratio, the asset shows at its own proportions.
  *
- * `panel` sets the asset on a light grey panel: 32px padding and 16px
- * corners, or the padding and radius given. `radius` rounds the asset's own
- * corners. Captions can use **bold**.
+ * `panel` sets the asset on a light grey panel with square corners: 32px
+ * padding, or the padding given. Captions can use **bold**.
  */
 import { Image } from 'astro:assets';
 import { imageAsset } from '../../lib/assets';
@@ -36,19 +36,16 @@ interface Props {
   /** Fixed box height in px, for assets Framer sizes by height rather than ratio. */
   height?: number;
   fit?: 'cover' | 'contain';
-  /** Fixed box height in px from 810px wide; the asset's own proportions below. */
+  /** Fixed box height in px from tablet width; the asset's own proportions below. */
   tabletHeight?: number;
-  panel?: boolean | { padding: number; radius: number };
-  /** Panel padding and corner radius in px, the editor-friendly form of `panel={{ padding, radius }}`. */
+  panel?: boolean | { padding: number };
+  /** Panel padding in px, the editor-friendly form of `panel={{ padding }}`. */
   panelPadding?: number;
-  panelRadius?: number;
-  /** Corner radius of the asset itself, in px. */
-  radius?: number;
   /** Centre the caption under the asset (FigureRow does). */
   centerCaption?: boolean;
   /** Set the caption like an eyebrow: small grey mono, centred, 8px below. */
   labelCaption?: boolean;
-  /** "half" sits the asset centred at half the column width from 810px. */
+  /** "half" sits the asset centred at half the column width from tablet width. */
   size?: 'full' | 'half';
   /** Image sizes hint. FigureRow passes a smaller one. */
   sizes?: string;
@@ -74,21 +71,18 @@ const {
   height,
   tabletHeight,
   panel = false,
-  radius,
   centerCaption = false,
   labelCaption = false,
   sizes = '(width >= 1200px) 920px, (width >= 810px) 720px, calc(100vw - 32px)',
   crop: cropProp,
   max,
   panelPadding,
-  panelRadius,
 } = Astro.props;
 const fit = option(Astro.props.fit, 'cover');
 const size = option(Astro.props.size, 'full');
 const crop: Crop | undefined =
   typeof cropProp === 'string' ? (cropProp.trim() ? JSON.parse(cropProp) : undefined) : cropProp;
 const isVideo = src.endsWith('.mp4');
-const radiusStyle = radius ? `border-radius: ${radius}px` : '';
 
 /* One set of variables per breakpoint for the .crop rules below */
 const tier = <T,>(list: (T | null)[] | undefined, i: number) =>
@@ -119,12 +113,11 @@ const shapeStyle = crop
     : tabletHeight
       ? `--tablet-h: ${tabletHeight}px; --fit: ${fit}`
       : '';
-const boxStyle = [shapeStyle, radiusStyle].filter(Boolean).join('; ') || undefined;
+const boxStyle = shapeStyle || undefined;
 const panelStyle =
   [
-    typeof panel === 'object' && `--panel-pad: ${panel.padding}px; --panel-r: ${panel.radius}px`,
+    typeof panel === 'object' && `--panel-pad: ${panel.padding}px`,
     panelPadding != null && `--panel-pad: ${panelPadding}px`,
-    panelRadius != null && `--panel-r: ${panelRadius}px`,
     max && `max-width: ${max}px; margin-inline: auto`,
   ]
     .filter(Boolean)
@@ -179,24 +172,29 @@ const captionParts = caption
   /*
    * Without JavaScript the videos show their controls. With it, they play
    * muted while on screen and pause off screen. Reduced-motion visitors keep
-   * the controls and start them by hand.
+   * the controls and start them by hand. Set up again after each in-place
+   * navigation (ClientRouter), where this script doesn't run again.
    */
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const videos = document.querySelectorAll<HTMLVideoElement>('video.case-video');
+  let observer: IntersectionObserver | undefined;
 
-  if (!reduced) {
-    const observer = new IntersectionObserver((entries) => {
+  function initVideos() {
+    observer?.disconnect();
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    observer = new IntersectionObserver((entries) => {
       for (const { target, isIntersecting } of entries) {
         const video = target as HTMLVideoElement;
         if (isIntersecting) video.play().catch(() => {});
         else video.pause();
       }
     });
-    videos.forEach((video) => {
+    document.querySelectorAll<HTMLVideoElement>('video.case-video').forEach((video) => {
       video.controls = false;
-      observer.observe(video);
+      observer!.observe(video);
     });
   }
+
+  initVideos();
+  document.addEventListener('astro:after-swap', initVideos);
 </script>
 
 <style>
@@ -237,7 +235,7 @@ const captionParts = caption
     height: auto;
   }
 
-  @media (width >= 810px) {
+  @media (810px <= width < 900px), (width >= 1080px) {
     .crop {
       height: var(--h-t);
       aspect-ratio: var(--ar-t);
@@ -251,7 +249,7 @@ const captionParts = caption
     }
   }
 
-  @media (width >= 1200px) {
+  @media (width >= 1250px) {
     .crop {
       height: var(--h-d);
       aspect-ratio: var(--ar-d);
@@ -281,14 +279,14 @@ const captionParts = caption
 
   .panel {
     padding: var(--panel-pad, 32px);
-    border-radius: var(--panel-r, 16px);
+    border-radius: var(--radius-none);
     background: var(--cs-surface-raised);
   }
 
   figcaption {
     margin-top: 10px;
     font-size: var(--cs-size-body);
-    line-height: 1.5;
+    line-height: var(--leading);
   }
 
   /* One line, centred under the asset even when wider than it, as on Framer */
@@ -301,17 +299,19 @@ const captionParts = caption
     font-weight: 700;
   }
 
+  /* The Home pill style */
   figcaption.label {
     margin-top: 8px;
-    color: var(--cs-ink-secondary);
+    color: var(--tag-ink);
     font-family: var(--font-mono);
-    font-size: var(--cs-size-label);
-    font-weight: 500;
+    font-size: var(--size-pill);
+    font-weight: var(--weight-regular);
     text-align: center;
+    text-transform: uppercase;
   }
 
   /* Measured on Framer: a 418px box, centred */
-  @media (width >= 810px) {
+  @media (810px <= width < 900px), (width >= 1080px) {
     .tablet-boxed {
       height: var(--tablet-h);
     }

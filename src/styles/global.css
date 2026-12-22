@@ -246,15 +246,21 @@ html.menu-open {
  * and below, so sections sit two paddings apart, and its blocks sit a gap
  * apart. Both default to Framer's usual values and can be set per section:
  *
- *   padding  32px on phones and tablets, 48px from 1200px
+ *   padding  32px on phones and tablets, 48px on desktop
  *   gap      48px
+ *
+ * Phone, tablet and desktop are the column's width more than the window's.
+ * Below 900px they start at 810px and 1200px, as on Framer. From 900px the
+ * sidebar takes 348px, so they start at 1080px and 1250px instead, where
+ * the column is about as wide as it was at 810px and 1200px without it;
+ * between 900px and 1080px the column is phone width.
  *
  * The text that opens a section (eyebrow, heading, intro) keeps its own
  * tighter spacing below.
  */
 .cs-body {
   font-size: var(--cs-size-body);
-  line-height: 1.5;
+  line-height: var(--leading);
 }
 
 .cs-section {
@@ -265,13 +271,15 @@ html.menu-open {
   margin-top: var(--gap-m, 48px);
 }
 
-@media (width >= 810px) and (width < 1200px) {
+/* Some sections are capped on tablets. From 900px every section fills the
+   one column beside the sidebar, as the header above it does. */
+@media (810px <= width < 900px) {
   .cs-section {
     max-width: var(--max-t, none);
   }
 }
 
-@media (width >= 810px) {
+@media (810px <= width < 900px), (width >= 1080px) {
   .cs-section {
     padding-block: var(--pad-t, 32px);
   }
@@ -281,13 +289,7 @@ html.menu-open {
   }
 }
 
-@media (width >= 1440px) {
-  .cs-section {
-    max-width: var(--max-w, none);
-  }
-}
-
-@media (width >= 1200px) {
+@media (width >= 1250px) {
   .cs-section {
     padding-block: var(--pad-d, 48px);
   }
@@ -352,7 +354,7 @@ html.menu-open {
 /* A note set apart on a grey panel, in italics */
 .cs-body .cs-note {
   padding: 32px;
-  border-radius: 16px;
+  border-radius: var(--radius-none);
   background: var(--cs-surface-raised);
   font-style: italic;
 }
@@ -370,12 +372,19 @@ html.menu-open {
   margin-top: 48px;
 }
 
+/* A divider between items, in the middle of the 48px between them */
+.cs-body .definitions > p + h3 {
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--cs-divider);
+}
+
 :is(.cs-section, .cs-body .definitions) > h3 + p {
   margin-top: 10px;
 }
 
 /* Framer sets these descriptions a little looser on phones */
-@media (width < 810px) {
+@media (width < 810px), (900px <= width < 1080px) {
   .cs-body .definitions > p {
     line-height: 1.6;
   }
@@ -398,16 +407,18 @@ html.menu-open {
   background: var(--cs-divider);
 }
 
-.cs-section > :is(.eyebrow, h2, h3, p, ul, ol) {
+.cs-section > :is(.eyebrow, h2, h3, p, ul, ol),
+.cs-body :is(.terms, .definitions) > :is(h3, p, ul, ol) {
   max-width: var(--cs-text-max);
 }
 
+/* Section eyebrows: the Home pill style */
 .cs-body .eyebrow {
   scroll-margin-top: 48px;
-  color: var(--cs-ink-secondary);
+  color: var(--tag-ink);
   font-family: var(--font-mono);
-  font-size: var(--cs-size-label);
-  font-weight: 500;
+  font-size: var(--size-pill);
+  font-weight: var(--weight-regular);
   text-transform: uppercase;
 }
 
@@ -427,8 +438,8 @@ html.menu-open {
   font-weight: 700;
 }
 
-/* Text links only: the Next project card and pill buttons (.cta) stay plain */
-.cs-body a:not(.next, .cta) {
+/* Text links only: pill buttons (.cta) stay plain */
+.cs-body a:not(.cta) {
   text-decoration: underline;
   text-underline-offset: 2px;
 }
@@ -461,11 +472,11 @@ html.menu-open {
   margin-bottom: 0;
   overflow-x: auto;
   padding: 16px;
-  border-radius: 8px;
+  border-radius: var(--radius-none);
   background: #000000;
   color: #ffffff;
   font-family: var(--font-mono);
-  font-size: var(--cs-size-body);
+  font-size: var(--cs-size-code);
   line-height: 1.5;
   white-space: pre-wrap;
 }
@@ -477,8 +488,8 @@ html.menu-open {
 
 /*
  * Appear: fade in, rise slightly and come into focus, staggered by --i
- * (each item's place in reading order). Used on the homepage cards and
- * the About photos. "backwards" holds the start state during the delay
+ * (each item's place in reading order). Used on the homepage cards, the
+ * About photos and the case study hero. "backwards" holds the start state during the delay
  * but lets go once it ends, so hover transforms still work afterwards.
  */
 @media (prefers-reduced-motion: no-preference) {

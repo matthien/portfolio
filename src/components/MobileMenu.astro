@@ -4,18 +4,13 @@ import ContactLinks from './ContactLinks.astro';import NavLinks from './NavLinks
 
 interface Props {
   pathname: string;
-  /**
-   * Case studies, which have no sidebar: keep the menu up to 1200px, where
-   * their section nav (with its Back link) takes over, instead of 900px.
-   */
-  always?: boolean;
 }
 
-const { pathname, always = false } = Astro.props;
+const { pathname } = Astro.props;
 ---
 
 <button
-  class:list={['menu-button', { always }]}
+  class="menu-button"
   type="button"
   aria-expanded="false"
   aria-controls="mobile-menu"
@@ -28,7 +23,7 @@ const { pathname, always = false } = Astro.props;
   </span>
 </button>
 
-<div id="mobile-menu" class:list={['menu', { always }]} data-menu data-always={always ? '' : undefined} inert>
+<div id="mobile-menu" class="menu" data-menu inert>
   <p class="t-mobile-header">
     <a class="home-link" href="/" data-menu-link>{site.name}</a>
   </p>
@@ -132,25 +127,8 @@ const { pathname, always = false } = Astro.props;
   }
 
   @media (width >= 900px) {
-    .menu-button:not(.always),
-    .menu:not(.always) {
-      display: none;
-    }
-
-    /* Case studies: line up with the 40px page gutter from 810px */
-    .menu-button.always {
-      right: calc(40px - (var(--tap) - var(--bar-w)) / 2);
-    }
-
-    .menu.always {
-      padding-inline: 40px;
-    }
-  }
-
-  /* Case studies: the section nav takes over on desktop */
-  @media (width >= 1200px) {
-    .menu-button.always,
-    .menu.always {
+    .menu-button,
+    .menu {
       display: none;
     }
   }
@@ -213,8 +191,7 @@ const { pathname, always = false } = Astro.props;
     );
 
     // Close if the viewport grows to desktop, or the page is restored from the back/forward cache.
-    const desktop = 'always' in menu.dataset ? '(width >= 1200px)' : '(width >= 900px)';
-    matchMedia(desktop).addEventListener(
+    matchMedia('(width >= 900px)').addEventListener(
       'change',
       (event) => {
         if (event.matches) setOpen(false);

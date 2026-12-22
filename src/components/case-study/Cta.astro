@@ -1,7 +1,6 @@
 ---
 /*
- * A full-width pill link, as on the Framer case studies: 56px tall, 16px
- * centred text, a 1px black line drawn inside the edge so it takes no space.
+ * A full-width link with square corners: 56px tall, centred body text, a 1px black line drawn inside the edge so it takes no space.
  * `above` sets the space above it in px, where Framer groups it with the
  * block before it instead of using the section's gap.
  */
@@ -30,11 +29,11 @@ const external = /^https?:/.test(href);
     width: 100%;
     min-height: 56px;
     padding: 16px 32px;
-    border-radius: 9999px;
+    border-radius: var(--radius-none);
     box-shadow: inset 0 0 0 1px #000000;
     color: var(--ink);
     font-size: var(--cs-size-body);
-    line-height: 1.5;
+    line-height: var(--leading);
     text-decoration: none;
     transition: background-color var(--dur-hover) var(--ease);
   }
