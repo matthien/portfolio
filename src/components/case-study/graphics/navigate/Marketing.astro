@@ -1,0 +1,28 @@
+---
+/* 01: the real marketing page, cropped to the page itself; closer in on phones. */
+import { getImage } from 'astro:assets';
+import Plate from '../../Plate.astro';
+import { zoomable } from '../../../../lib/zoom';
+import page from '../../../../assets/work/rocket-pro-navigate/marketing-page.png';
+import phone from '../../../../assets/work/rocket-pro-navigate/marketing-page-phone.png';
+
+const alt = 'Rocket Pro Navigate marketing page, with the product open on a laptop below the headline';
+const wide = await Promise.all([1000, 1800, 2200].map((width) => getImage({ src: page, width })));
+const near = await getImage({ src: phone, width: 1100 });
+---
+
+<Plate flush>
+  <picture>
+    <source media="(width < 600px)" srcset={near.src} width={phone.width} height={phone.height} />
+    <img
+      src={wide[1].src}
+      srcset={wide.map((image, i) => `${image.src} ${[1000, 1800, 2200][i]}w`).join(', ')}
+      sizes="(width >= 1200px) 860px, calc(100vw - 64px)"
+      width={page.width}
+      height={page.height}
+      alt={alt}
+      loading="lazy"
+      {...await zoomable(page, alt)}
+    />
+  </picture>
+</Plate>

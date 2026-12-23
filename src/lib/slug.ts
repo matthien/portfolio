@@ -10,7 +10,8 @@ export function slugify(text: string): string {
 /**
  * The sections a case study's MDX lists in its "On this page" rail, in
  * order: every `<Eyebrow nav="...">`. The anchor comes from `nav`; the label
- * is the eyebrow's own text, as the reader sees it above the section. Read
+ * is the eyebrow's own text, as the reader sees it above the section, or
+ * `rail` where that text says too little on its own ("Part 1"). Read
  * from the raw MDX so the rail and the anchors come from the same place.
  */
 export function navSections(body: string): { id: string; label: string }[] {
@@ -20,7 +21,7 @@ export function navSections(body: string): { id: string; label: string }[] {
   return [...body.matchAll(/<Eyebrow\b[^>]*?(?:\/>|>([^<]*)<\/Eyebrow>)/g)].flatMap(([tag, slot]) => {
     const nav = attr(tag, 'nav');
     if (!nav) return [];
-    return [{ id: slugify(nav), label: attr(tag, 'text') ?? slot?.trim() ?? nav }];
+    return [{ id: slugify(nav), label: attr(tag, 'rail') ?? attr(tag, 'text') ?? slot?.trim() ?? nav }];
   });
 }
 

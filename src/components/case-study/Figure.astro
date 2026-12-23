@@ -26,6 +26,7 @@
 import { Image } from 'astro:assets';
 import { imageAsset } from '../../lib/assets';
 import { videoUrl } from '../../lib/videos';
+import { zoomable } from '../../lib/zoom';
 import { option } from '../../lib/props';
 
 interface Props {
@@ -83,6 +84,8 @@ const size = option(Astro.props.size, 'full');
 const crop: Crop | undefined =
   typeof cropProp === 'string' ? (cropProp.trim() ? JSON.parse(cropProp) : undefined) : cropProp;
 const isVideo = src.endsWith('.mp4');
+const image = isVideo ? undefined : imageAsset(src);
+const zoom = image && (await zoomable(image, alt));
 
 /* One set of variables per breakpoint for the .crop rules below */
 const tier = <T,>(list: (T | null)[] | undefined, i: number) =>
@@ -143,7 +146,7 @@ const captionParts = caption
     style={boxStyle}
   >
     {
-      isVideo ? (
+      !image ? (
         <video
           class="case-video"
           src={videoUrl(src)}
@@ -155,7 +158,7 @@ const captionParts = caption
           controls
         />
       ) : (
-        <Image src={imageAsset(src)} alt={alt} widths={[720, 1080, 1440]} sizes={sizes} />
+        <Image src={image} alt={alt} widths={[720, 1080, 1440]} sizes={sizes} {...zoom} />
       )
     }
   </div>

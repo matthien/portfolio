@@ -1,0 +1,129 @@
+---
+/*
+ * One drawing per app in the brief, in the line weight of the site's icons.
+ * Black and grey are the broker's side of it; the one red part is what the
+ * app adds.
+ */
+interface Props {
+  name: 'compare' | 'equity' | 'roleplay' | 'objection' | 'plays' | 'analyzer';
+}
+
+const { name } = Astro.props;
+---
+
+<svg
+  class="drawing"
+  viewBox="0 0 160 104"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.75"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+>
+  {/* Two loan estimates side by side, the lower one picked out */}
+  {name === 'compare' && (
+    <>
+      <path class="paper" d="M22 14h50v76H22z" />
+      <path class="paper" d="M88 14h50v76H88z" />
+      <path d="M31 26h20M97 26h20" />
+      <path class="soft" d="M31 36h32M31 44h26M97 36h32M97 44h26" />
+      <path class="grey" d="M31 56h9v25h-9zM44 62h9v19h-9zM57 52h6v29h-6z" />
+      <path class="red" d="M97 69h9v12h-9zM110 73h9v8h-9zM123 66h6v15h-6z" />
+    </>
+  )}
+
+  {/* A house, filled to the share its owner has paid off */}
+  {name === 'equity' && (
+    <>
+      <path class="paper" d="M44 46v44h72V46L80 16z" />
+      <path class="red" d="M44 62h72v28H44z" />
+      <path d="M44 46v44h72V46" />
+      <path d="M34 54l46-39 46 39" />
+      <path class="paper" d="M72 70h16v20H72z" />
+      <path class="paper" d="M73 42h14v12H73z" />
+      <path d="M26 90h108" />
+    </>
+  )}
+
+  {/* The broker says a line, the pretend client answers */}
+  {name === 'roleplay' && (
+    <>
+      <path class="paper" d="M20 14h74v34H42l-10 10V48H20z" />
+      <path class="soft" d="M31 26h50M31 36h32" />
+      <path class="red" d="M66 56h74v28h-12v10l-10-10H66z" />
+      <path class="white-line" d="M77 66h50M77 75h34" />
+    </>
+  )}
+
+  {/* "But...", and an answer that meets it */}
+  {name === 'objection' && (
+    <>
+      <path class="paper" d="M20 26h48v40H42L32 76V66H20z" />
+      <path d="M44 35v13" />
+      <path d="M44 56.500v.1" stroke-width="3" />
+      <path d="M76 46h12M84 41.500l4.5 4.5-4.5 4.5" />
+      <path class="red" d="M96 26h48v40h-12v10l-10-10H96z" />
+      <path class="white-line" d="M111 46.500l6.5 6.5 12-13" />
+    </>
+  )}
+
+  {/* Discover, engage, convert */}
+  {name === 'plays' && (
+    <>
+      <path d="M41 74C58 74 50 52 67 52M93 52c17 0 9-24 26-24" stroke-dasharray="1 5" />
+      <circle class="paper" cx="28" cy="74" r="13" />
+      <circle class="paper" cx="80" cy="52" r="13" />
+      <circle class="red" cx="132" cy="28" r="13" />
+      <circle cx="26.5" cy="72.5" r="4.5" />
+      <path d="M30 76l3.5 3.5" />
+      <path d="M73.5 47h13v8.500H80l-3.5 3.500v-3.500h-3z" />
+      <path class="white-line" d="M126 28.500l4.2 4.2 7.8-8.4" />
+    </>
+  )}
+
+  {/* A client's profile, and the question worth asking */}
+  {name === 'analyzer' && (
+    <>
+      <path class="paper" d="M24 16h84v72H24z" />
+      <circle class="grey" cx="42" cy="35" r="8" />
+      <path d="M58 31h36" />
+      <path class="soft" d="M58 40h24M34 56h40M34 66h32M34 76h36" />
+      <path d="M121 79l14 14" stroke-width="3" />
+      <circle class="red" cx="106" cy="64" r="20" />
+      <path class="white-line" d="M100 59.500c0-3.5 2.6-5.8 6.2-5.800s6.2 2.2 6.2 5.300c0 4.4-6.2 4.4-6.2 9" />
+      <path class="white-line" d="M106.2 74v.1" stroke-width="3" />
+    </>
+  )}
+</svg>
+
+<style>
+  .drawing {
+    display: block;
+    width: 100%;
+    max-width: 176px;
+    height: auto;
+    margin-inline: auto;
+  }
+
+  .paper {
+    fill: var(--bg);
+  }
+
+  .grey {
+    fill: var(--line);
+  }
+
+  .soft {
+    stroke: var(--cs-divider);
+  }
+
+  .red {
+    fill: var(--red);
+    stroke: var(--red);
+  }
+
+  .white-line {
+    stroke: var(--bg);
+  }
+</style>

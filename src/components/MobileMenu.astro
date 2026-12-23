@@ -50,7 +50,8 @@ const { pathname } = Astro.props;
     height: var(--tap);
     padding: 0;
     border: 0;
-    background: none;
+    /* The page's color, so the bars stay readable over text and images scrolling under them */
+    background: var(--bg);
     color: var(--ink);
     cursor: pointer;
   }

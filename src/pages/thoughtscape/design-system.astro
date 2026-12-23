@@ -489,7 +489,8 @@ const sizes = [
    * the grid runs edge to edge, as on Thoughtscape).
    */
   @media (width < 900px) {
-    :global(.main:has(> .ds)) {
+    /* `main` too, to outrank the layout's own `padding: 0` for phones */
+    :global(main.main:has(> .ds)) {
       margin-inline: calc(-1 * var(--space-3));
       padding-inline: var(--space-3);
     }

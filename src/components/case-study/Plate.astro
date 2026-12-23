@@ -1,0 +1,187 @@
+---
+/*
+ * The one frame case study graphics sit in: a square light grey plate with
+ * the same padding everywhere. Screens are cropped to sit on it with no box
+ * around them.
+ *
+ * Diagrams use the tiles below it: white for a plain one, red for the one to
+ * look at, hollow for the path without it. `flush` runs the content off the
+ * bottom edge, for screens that continue past the crop. `bare` leaves the
+ * plate itself out, for boxes that stand on the page.
+ */
+interface Props {
+  flush?: boolean;
+  bare?: boolean;
+  /** Describes the whole graphic, for diagrams that aren't plain text in order. */
+  label?: string;
+}
+
+const { flush = false, bare = false, label } = Astro.props;
+---
+
+<div class:list={['plate', { flush, bare }]} role={label ? 'group' : undefined} aria-label={label}>
+  <slot />
+</div>
+
+<style is:global>
+  .plate {
+    --red: #de3441;
+    --wire: var(--muted);
+    --tip: 7px;
+    container-type: inline-size;
+    padding: var(--space-5);
+    border-radius: var(--radius-none);
+    background: var(--cs-surface-subtle);
+    color: var(--ink);
+  }
+
+  .plate + .plate {
+    margin-top: var(--space-3);
+  }
+
+  .plate.flush {
+    padding-bottom: 0;
+  }
+
+  .plate.plate.bare {
+    padding: 0;
+    background: none;
+  }
+
+  .plate img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .plate :is(ol, ul) {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* The case study spaces its own numbered lists out; these set their own gaps */
+  .plate.plate ol > li + li {
+    margin-top: 0;
+  }
+
+  /* ---------- Tiles ---------- */
+
+  .tile {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--space-1);
+    min-width: 0;
+    padding: var(--space-3);
+    background: var(--bg);
+    font-size: var(--cs-size-body);
+    line-height: 1.4;
+  }
+
+  .tile.red {
+    background: var(--red);
+    color: var(--bg);
+    font-weight: var(--weight-semibold);
+  }
+
+  .tile.hollow {
+    background: none;
+    box-shadow: inset 0 0 0 1px var(--cs-divider);
+  }
+
+  .tile .name {
+    font-size: var(--cs-size-lead);
+    font-weight: var(--weight-semibold);
+  }
+
+  .tile .note {
+    color: var(--tag-ink);
+  }
+
+  /* A result: the text, then the site's check or cross */
+  .tile.result {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-1);
+  }
+
+  .tile .mark {
+    flex: none;
+    width: 28px;
+    height: 28px;
+    margin-block: -4px;
+    margin-right: -4px;
+  }
+
+  .mark.yes {
+    color: var(--cs-yes);
+  }
+
+  .mark.no {
+    color: var(--cs-no);
+  }
+
+  .plate .tag {
+    color: var(--tag-ink);
+    font-family: var(--font-mono);
+    font-size: var(--size-pill);
+    line-height: var(--leading);
+    text-transform: uppercase;
+  }
+
+  /* ---------- Wires: 1.5px lines, one arrowhead ---------- */
+
+  .wire {
+    position: relative;
+    display: block;
+  }
+
+  .wire::before {
+    content: '';
+    position: absolute;
+    background: var(--wire);
+  }
+
+  .wire::after {
+    content: '';
+    position: absolute;
+    width: var(--tip);
+    height: var(--tip);
+    border: solid var(--wire);
+    border-width: 1.5px 1.5px 0 0;
+  }
+
+  .wire.right::before {
+    top: calc(50% - 0.75px);
+    left: 6px;
+    right: 6px;
+    height: 1.5px;
+  }
+
+  .wire.right::after {
+    top: calc(50% - var(--tip) / 2);
+    right: 6px;
+    rotate: 45deg;
+  }
+
+  .wire.down::before {
+    left: calc(50% - 0.75px);
+    top: var(--wire-start, 6px);
+    bottom: 6px;
+    width: 1.5px;
+  }
+
+  .wire.down::after {
+    left: calc(50% - var(--tip) / 2);
+    bottom: 6px;
+    rotate: 135deg;
+  }
+
+  @media (width < 810px) {
+    .plate {
+      padding: var(--space-3);
+    }
+  }
+</style>

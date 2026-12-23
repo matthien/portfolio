@@ -1,0 +1,13 @@
+---
+/* 09 and 10: the two designs tested, cropped alike. */
+import Panels from './Panels.astro';
+import all from '../../../../assets/work/rocket-pro-notifications/09-testing-design-1-panel.png';
+import tabbed from '../../../../assets/work/rocket-pro-notifications/10-testing-design-2-panel.png';
+
+const panels = [
+  { src: all, name: 'Design 1:', title: 'All notifications', alt: 'Design 1: every notification in one list, each with an icon for its category' },
+  { src: tabbed, name: 'Design 2:', title: 'Tabbed notifications', alt: 'Design 2: notifications split into two tabs, Your Loans and Rocket Updates' },
+];
+---
+
+<Panels panels={panels} cut={3230} />

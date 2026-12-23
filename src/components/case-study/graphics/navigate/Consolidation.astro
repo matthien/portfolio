@@ -1,0 +1,159 @@
+---
+/* 02: three of the six apps, brought together as one Sales Coach. */
+import Plate from '../../Plate.astro';
+
+const parts = [
+  { name: 'Sales Plays', note: 'Guides loan officers through high-impact client conversations' },
+  { name: 'Roleplay Scenarios', note: 'Simulates real conversations with different borrower types' },
+  { name: 'Objection Handling', note: 'Delivers sharp, empathetic responses to common objections' },
+];
+---
+
+<Plate label="Sales Coach brings together Sales Plays, Roleplay Scenarios and Objection Handling">
+  <div class="merge">
+    <div class="tile red coach"><span class="name">Sales Coach</span></div>
+    <span class="stem" aria-hidden="true"></span>
+    <ul class="parts" role="list">
+      {
+        parts.map((part) => (
+          <li class="part">
+            <span class="wire down" aria-hidden="true" />
+            <div class="tile">
+              <span class="name">{part.name}</span>
+              <span class="note">{part.note}</span>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</Plate>
+
+<style>
+  .merge {
+    --gap: var(--space-3);
+  }
+
+  .coach {
+    padding-block: var(--space-4);
+    text-align: center;
+  }
+
+  .stem {
+    display: none;
+  }
+
+  .part {
+    position: relative;
+    margin-top: var(--gap);
+    padding-left: 40px;
+  }
+
+  /* Phones: a line down the left side, with a branch to each part */
+  .part::before {
+    content: '';
+    position: absolute;
+    left: 12px;
+    top: calc(-1 * var(--gap));
+    bottom: calc(-1 * var(--gap));
+    width: 1.5px;
+    background: var(--wire);
+  }
+
+  .part:last-child::before {
+    bottom: 50%;
+  }
+
+  .part .wire {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    width: 28px;
+    height: 0;
+  }
+
+  .part .wire::before {
+    inset: -0.75px 6px auto 0;
+    width: auto;
+    height: 1.5px;
+  }
+
+  .part .wire::after {
+    left: auto;
+    right: 6px;
+    top: calc(var(--tip) / -2);
+    bottom: auto;
+    rotate: 45deg;
+  }
+
+  @container (width >= 600px) {
+    .coach {
+      width: calc((100% - 2 * var(--gap)) / 3);
+      margin-inline: auto;
+    }
+
+    .stem {
+      display: block;
+      width: 1.5px;
+      height: var(--space-4);
+      margin-inline: auto;
+      background: var(--wire);
+    }
+
+    .parts {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--gap);
+    }
+
+    .part {
+      display: flex;
+      flex-direction: column;
+      margin: 0;
+      padding: 0;
+    }
+
+    .part .tile {
+      flex: 1;
+      justify-content: flex-start;
+      padding: var(--space-4);
+    }
+
+    /* The crossbar, drawn in three pieces so it ends on the outer columns' centres */
+    .part::before {
+      left: calc(var(--gap) / -2);
+      right: calc(var(--gap) / -2);
+      top: 0;
+      bottom: auto;
+      width: auto;
+      height: 1.5px;
+    }
+
+    .part:first-child::before {
+      left: calc(50% - 0.75px);
+    }
+
+    .part:last-child::before {
+      right: calc(50% - 0.75px);
+      bottom: auto;
+    }
+
+    .part .wire {
+      position: relative;
+      inset: auto;
+      width: 100%;
+      height: 36px;
+    }
+
+    .part .wire::before {
+      inset: 0 auto 6px calc(50% - 0.75px);
+      width: 1.5px;
+      height: auto;
+    }
+
+    .part .wire::after {
+      inset: auto auto 6px calc(50% - var(--tip) / 2);
+      rotate: 135deg;
+    }
+  }
+</style>

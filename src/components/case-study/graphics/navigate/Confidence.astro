@@ -1,0 +1,128 @@
+---
+/* 03: a new loan officer's confidence, from the first day to a lost sale. */
+import Plate from '../../Plate.astro';
+import Face from './Face.astro';
+
+/* y is how far down the chart each moment sits, in percent, as in the original */
+const moments = [
+  { text: 'Obtain position as loan officer at Rocket', mood: 'happy', y: 46 },
+  { text: 'Assist first client', mood: 'great', y: 12 },
+  { text: 'Conversation with client goes poorly', mood: 'worried', y: 65 },
+  { text: 'Sale unsuccessful', mood: 'upset', y: 87 },
+] as const;
+---
+
+<Plate label="A loan officer's confidence rises with the first client, drops when the conversation goes poorly, and ends in an unsuccessful sale">
+  <div class="mood">
+    <div class="chart" aria-hidden="true">
+      {moments.map((m, i) => <span class="guide" style={`left: ${12.5 + 25 * i}%; top: ${m.y}%`} />)}
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+        <path
+          d="M12.5 46C20.8 30 29 12 37.5 12C46 12 54.2 54 62.5 65C70.8 76 79.2 82.5 87.5 87"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          vector-effect="non-scaling-stroke"
+        />
+      </svg>
+      {
+        moments.map((m, i) => (
+          <span class="point" style={`left: ${12.5 + 25 * i}%; top: ${m.y}%`}>
+            <Face mood={m.mood} />
+          </span>
+        ))
+      }
+    </div>
+    <ol class="moments" role="list">
+      {
+        moments.map((m) => (
+          <li class="tile">
+            <span class="key" aria-hidden="true"><Face mood={m.mood} /></span>
+            {m.text}
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</Plate>
+
+<style>
+  .chart {
+    position: relative;
+    height: 170px;
+  }
+
+  .chart svg:not(:global(.face)) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .point {
+    position: absolute;
+    width: 32px;
+    translate: -50% -50%;
+  }
+
+  .guide {
+    display: none;
+  }
+
+  .moments {
+    display: grid;
+    gap: var(--space-2);
+    margin-top: var(--space-4);
+  }
+
+  .moments .tile {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+    padding: 12px;
+  }
+
+  .key {
+    flex: none;
+    width: 24px;
+  }
+
+  @container (width >= 600px) {
+    .chart {
+      height: 280px;
+    }
+
+    .point {
+      width: 44px;
+    }
+
+    /* Ties each point to its tile */
+    .guide {
+      display: block;
+      position: absolute;
+      bottom: 0;
+      width: 0;
+      border-left: 1px dashed var(--cs-divider);
+    }
+
+    .key {
+      display: none;
+    }
+
+    .moments {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-3);
+      margin: 0 calc(var(--space-3) / -2);
+      padding-inline: calc(var(--space-3) / 2);
+    }
+
+    .moments .tile {
+      justify-content: center;
+      padding: var(--space-3);
+      text-align: center;
+      text-wrap: balance;
+    }
+  }
+</style>

@@ -1,6 +1,5 @@
 ---
-import { getCollection } from 'astro:content';
-import { site, navWithWork } from '../lib/site';
+import { site } from '../lib/site';
 import Bio from './Bio.astro';import ContactLinks from './ContactLinks.astro';
 import NavLinks from './NavLinks.astro';
 
@@ -11,14 +10,6 @@ interface Props {
 }
 
 const { pathname, theme } = Astro.props;
-
-/* The case studies, in the Home grid's order, listed under Work by their
-   short names. Work written up elsewhere (`link`) has no page here, so it
-   isn't listed. */
-const work = (await getCollection('work'))
-  .filter((entry) => !entry.data.link)
-  .sort((a, b) => a.data.order - b.data.order)
-  .map((entry) => ({ label: entry.data.navTitle ?? entry.data.title, href: `/work/${entry.id}` }));
 ---
 
 <aside class="sidebar" data-theme={theme} transition:persist="sidebar">
@@ -27,7 +18,7 @@ const work = (await getCollection('work'))
     <Bio />
   </div>
   <div class="nav-wrap">
-    <NavLinks pathname={pathname} variant="sidebar" items={navWithWork(work)} />
+    <NavLinks pathname={pathname} variant="sidebar" />
   </div>
   <div class="contact-wrap">
     <ContactLinks variant="sidebar" />
@@ -41,8 +32,8 @@ const work = (await getCollection('work'))
   /*
    * The sidebar is kept across navigations rather than re-rendered, so after
    * each one its current-page link (dash and aria-current) and its theme are
-   * updated here to match the new page, and the subpage links (the case
-   * studies under Work, Thoughtscape's Design System) shown or hidden.
+   * updated here to match the new page, and the subpage links
+   * (Thoughtscape's Design System) shown or hidden.
    *
    * The theme is switched only once the sidebar is back on the page. Astro
    * moves it into the new page, and a CSS transition can't start on an

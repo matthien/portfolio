@@ -1,0 +1,39 @@
+---
+/*
+ * 06: three real Sales Coach conversations, each cropped the same way (from
+ * the message to its reply's buttons) and scaled so their text matches.
+ */
+import { Image } from 'astro:assets';
+import Plate from '../../Plate.astro';
+import { zoomable } from '../../../../lib/zoom';
+import buyer from '../../../../assets/work/rocket-pro-navigate/conversation-hesitant-first-time-buyer.png';
+import veteran from '../../../../assets/work/rocket-pro-navigate/conversation-military-veteran.png';
+import scenario from '../../../../assets/work/rocket-pro-navigate/conversation-choose-a-scenario.png';
+
+const chats = await Promise.all(
+  [
+    { src: buyer, alt: 'Sales Coach plays a hesitant first-time buyer who is nervous about affordability, timing and the market' },
+    { src: veteran, alt: 'Sales Coach plays a military veteran exploring VA loan benefits, starting with his background and emotional state' },
+    { src: scenario, alt: 'Sales Coach offers six common scenarios and six client profiles to practice with' },
+  ].map(async (chat) => ({ ...chat, zoom: await zoomable(chat.src, chat.alt) })),
+);
+---
+
+{
+  chats.map(({ src, alt, zoom }) => (
+    <Plate>
+      <div class="chat">
+        <Image src={src} alt={alt} widths={[720, 1200, 1660]} sizes="(width >= 1200px) 860px, calc(100vw - 48px)" {...zoom} />
+      </div>
+    </Plate>
+  ))
+}
+
+<style>
+  /* The app's own margins are part of the crop, so the plate gives some back on phones */
+  @media (width < 810px) {
+    .chat {
+      margin-inline: -12px;
+    }
+  }
+</style>

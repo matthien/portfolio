@@ -1,0 +1,229 @@
+---
+/* 04: the same start for every new loan officer, then two ways it can go. */
+import Plate from '../../Plate.astro';
+
+const start = ['Graduated from school', 'Obtain position at Rocket Mortgage', 'Finds first real client'];
+---
+
+<Plate label="Journey of a new loan officer, without and with Navigate">
+  <div class="journey">
+    <ol class="start" role="list">
+      {
+        start.map((step, i) => (
+          <>
+            {i > 0 && <li class="wire" aria-hidden="true" />}
+            <li class="tile">{step}</li>
+          </>
+        ))
+      }
+    </ol>
+    <span class="fork" aria-hidden="true"><span class="wire"></span><span class="wire"></span></span>
+    <div class="paths">
+      <div class="path">
+        <p class="tag">Without Navigate</p>
+        <div class="steps">
+          <div class="tile hollow">Feeling unprepared</div>
+          <span class="wire" aria-hidden="true"></span>
+          <div class="tile hollow result">
+            Sale falls through
+            <svg class="mark no" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="7.25"></circle><path d="M9.75 9.75l4.5 4.5M14.25 9.75l-4.5 4.5"></path>
+            </svg>
+          </div>
+        </div>
+      </div>
+      <div class="path">
+        <p class="tag">With Navigate</p>
+        <div class="steps">
+          <div class="tile red">Practices with Navigate</div>
+          <span class="wire" aria-hidden="true"></span>
+          <div class="tile result">
+            Sale closes
+            <svg class="mark yes" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="7.25"></circle><path d="M9.75 12.75l.434.924c.343.733 1.37.775 1.772.073L14.25 9.75"></path>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</Plate>
+
+<style>
+  .journey {
+    --tile: 80px;
+    --wire-len: 32px;
+    --between: var(--space-3);
+  }
+
+  .tag {
+    margin-bottom: var(--space-2);
+  }
+
+  /* Phones: down the page, then the two paths side by side */
+  .wire {
+    height: var(--wire-len);
+  }
+
+  .wire::before {
+    left: calc(50% - 0.75px);
+    top: 6px;
+    bottom: 6px;
+    width: 1.5px;
+  }
+
+  .wire::after {
+    left: calc(50% - var(--tip) / 2);
+    bottom: 6px;
+    rotate: 135deg;
+  }
+
+  .start .tile {
+    text-align: center;
+  }
+
+  .paths {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--between);
+  }
+
+  .steps .tile {
+    min-height: 72px;
+    padding: 12px;
+  }
+
+  .steps .result {
+    gap: 0;
+  }
+
+  .fork {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--between);
+    height: 52px;
+    padding-top: 20px;
+  }
+
+  .fork::before {
+    content: '';
+    position: absolute;
+    top: 6px;
+    left: calc(50% - 0.75px);
+    width: 1.5px;
+    height: 14px;
+    background: var(--wire);
+  }
+
+  .fork::after {
+    content: '';
+    position: absolute;
+    top: 20px;
+    left: calc((100% - var(--between)) / 4 - 0.75px);
+    right: calc((100% - var(--between)) / 4 - 0.75px);
+    height: 1.5px;
+    background: var(--wire);
+  }
+
+  .fork .wire::before {
+    top: 0;
+  }
+
+  /* Wide: left to right, the two paths above and below the shared line */
+  @container (width >= 760px) {
+    .journey {
+      --between: var(--space-6);
+      --label: calc(var(--size-pill) * var(--leading) + var(--space-2));
+      display: grid;
+      grid-template-columns: minmax(0, 3.35fr) 44px minmax(0, 2.35fr);
+      align-items: center;
+    }
+
+    .start,
+    .steps {
+      display: grid;
+      align-items: stretch;
+    }
+
+    .start {
+      grid-template-columns: minmax(0, 1fr) var(--wire-len) minmax(0, 1fr) var(--wire-len) minmax(0, 1fr);
+      /* Lines up with the middle of the two rows of tiles, not of their labels */
+      margin-top: var(--label);
+    }
+
+    .steps {
+      grid-template-columns: minmax(0, 1fr) var(--wire-len) minmax(0, 1fr);
+    }
+
+    .start .tile,
+    .steps .tile {
+      height: var(--tile);
+      padding: 12px;
+      text-align: left;
+    }
+
+    .paths {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .wire {
+      height: auto;
+    }
+
+    .wire::before {
+      inset: calc(50% - 0.75px) 6px auto;
+      width: auto;
+      height: 1.5px;
+    }
+
+    .wire::after {
+      inset: calc(50% - var(--tip) / 2) 6px auto auto;
+      rotate: 45deg;
+    }
+
+    .fork {
+      display: block;
+      height: 100%;
+      padding: 0;
+    }
+
+    /* Tile centres: half a tile in from the bottom, and half a tile under the first label */
+    .fork::before {
+      top: calc(50% + var(--label) / 2 - 0.75px);
+      left: 6px;
+      width: 14px;
+      height: 1.5px;
+    }
+
+    .fork::after {
+      top: calc(var(--label) + var(--tile) / 2 - 0.75px);
+      bottom: calc(var(--tile) / 2 - 0.75px);
+      left: 20px;
+      right: auto;
+      width: 1.5px;
+      height: auto;
+    }
+
+    .fork .wire {
+      position: absolute;
+      left: 20px;
+      right: 0;
+      top: calc(var(--label) + var(--tile) / 2);
+      height: 0;
+    }
+
+    .fork .wire:last-child {
+      top: auto;
+      bottom: calc(var(--tile) / 2);
+    }
+
+    .fork .wire::before {
+      inset: -0.75px 6px auto 0;
+    }
+
+    .fork .wire::after {
+      top: calc(var(--tip) / -2);
+    }
+  }
+</style>

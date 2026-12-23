@@ -4,7 +4,7 @@ import { nav, isActive, isCurrent, isSubOpen, type NavItem } from '../lib/site';
 interface Props {
   pathname: string;
   variant: 'sidebar' | 'menu';
-  /** The links to list. Defaults to the main nav; the sidebar adds the case studies. */
+  /** The links to list. Defaults to the main nav. */
   items?: readonly NavItem[];
 }
 
@@ -80,7 +80,7 @@ const linkFor = (item: NavItem) => ({
   }
 
   /*
-   * Subpages (the case studies under Work, Thoughtscape's Design System) sit
+   * Subpages (Thoughtscape's Design System) sit
    * indented under their parent and only show while its section is open.
    * Each parent's subpages share one drawer: the row grows from 0 tall while
    * the whole list slides down out from under the link above, so it's
@@ -154,6 +154,21 @@ const linkFor = (item: NavItem) => ({
     white-space: nowrap;
     opacity: 0;
     transition: opacity var(--dur-dash-fade) var(--ease-out);
+  }
+
+  /*
+   * The main links line up with the text above and below them: the
+   * space after the dash is part of its content here, so it closes to 0 with
+   * the column, where padding would hold it 8px open.
+   */
+  .nav > li > .nav-link .dash {
+    padding-right: 0;
+  }
+
+  .nav > li > .nav-link .dash::after {
+    content: '';
+    display: inline-block;
+    width: var(--space-2);
   }
 
   .nav-link.active .dash-wrap,

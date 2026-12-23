@@ -1,0 +1,56 @@
+---
+/* 11: why four of the five brokers preferred the tabs, in their words. */
+import Plate from '../../Plate.astro';
+
+const quotes = [
+  '“If we’re busy, I just need to see information about my loans.”',
+  '“I prefer the 2 bucket because I don’t need to read the lender updates.”',
+  '“I prefer this [bucketed view] because you can separate them out more”',
+  '“I like the other one [bucketed view] better because it keeps them separate”',
+];
+---
+
+<Plate>
+  <div class="quotes">
+    {
+      quotes.map((quote, i) => (
+        <figure class="tile quote">
+          <blockquote>{quote}</blockquote>
+          <figcaption class="tag">Interviewee {i + 1}</figcaption>
+        </figure>
+      ))
+    }
+  </div>
+</Plate>
+
+<style>
+  .quotes {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .quote {
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin: 0;
+  }
+
+  blockquote {
+    margin: 0;
+    font-size: var(--cs-size-lead);
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
+  @container (width >= 600px) {
+    .quotes {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-3);
+    }
+
+    .quote {
+      gap: var(--space-5);
+      padding: var(--space-4);
+    }
+  }
+</style>

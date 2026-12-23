@@ -1,6 +1,6 @@
 ---
 /*
- * A row of panels, measured on the Framer site: #fafafa (or a tint), 32px
+ * A row of panels, measured on the Framer site: light grey (or a tint), 32px
  * padding, square corners, 24px apart. `size="sm"` is the 16px-padding version
  * some case studies use. A card can carry a check ("yes") or cross ("no")
  * icon beside its title. The row stacks on phones unless `stack` is false.
@@ -24,7 +24,7 @@ interface Props {
   }[];
   size?: 'sm' | 'lg';
   stack?: boolean;
-  /** Body text in the secondary grey instead of black. */
+  /** Body text in dark grey instead of black. */
   muted?: boolean;
   outline?: boolean;
   /** Space between cards in px. */
@@ -171,8 +171,9 @@ const vars = [
     line-height: 1.5;
   }
 
+  /* A step darker than --muted, which is too faint on the grey panel */
   .body.muted {
-    color: var(--muted);
+    color: var(--tag-ink);
   }
 
   .icon {

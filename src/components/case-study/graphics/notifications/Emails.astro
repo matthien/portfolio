@@ -1,0 +1,88 @@
+---
+/*
+ * 04: the 58 emails one client can trigger, as a wall of 58 tiles. The ones
+ * named in the original are written out; the rest are blank lines.
+ */
+import Plate from '../../Plate.astro';
+
+const named: Record<number, string> = {
+  2: 'Loan suspension',
+  7: 'Upload loan package',
+  12: 'Server maintenance',
+  17: 'Clear to close',
+  23: 'Fed rate cuts',
+  27: 'Feature updates',
+  33: 'Document status updates',
+  38: 'Market updates',
+  43: 'New client registration',
+  50: 'Rate lock update',
+  55: 'Appraisals needed',
+};
+/* Line lengths for the blank ones, in px, repeated */
+const lengths = [64, 40, 88, 52, 72, 36, 96, 60, 44, 80, 56];
+const emails = Array.from({ length: 58 }, (_, i) => ({ name: named[i], length: lengths[(i * 7) % 11] }));
+---
+
+<Plate label="58 email templates for a single client, 11 of them named">
+  <ul class="wall" role="list">
+    {
+      emails.map(({ name, length }) =>
+        name ? (
+          <li class="tile red email">{name}</li>
+        ) : (
+          <li class="tile email" aria-hidden="true">
+            <span class="line" style={`--w: ${length}px`} />
+          </li>
+        ),
+      )
+    }
+  </ul>
+</Plate>
+
+<style>
+  .wall {
+    --row: var(--space-6);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+  }
+
+  .email {
+    flex: 1 1 auto;
+    align-items: center;
+    height: var(--row);
+    padding: 0 var(--space-2);
+    white-space: nowrap;
+  }
+
+  /* On phones the last tile can end up alone in its row */
+  .email:last-child {
+    flex-grow: 0;
+  }
+
+  .line {
+    width: calc(var(--w) * 0.6);
+    height: var(--space-1);
+    background: var(--cs-divider);
+  }
+
+  @container (width >= 600px) {
+    .wall {
+      --row: var(--space-7);
+      gap: var(--space-2);
+    }
+
+    .email {
+      padding: 0 var(--space-3);
+    }
+
+    .email:last-child {
+      flex-grow: 1;
+    }
+
+    .line {
+      width: var(--w);
+      height: var(--space-2);
+    }
+  }
+</style>

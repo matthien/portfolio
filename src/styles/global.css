@@ -506,3 +506,24 @@ html.menu-open {
     filter: blur(var(--card-blur));
   }
 }
+
+/*
+ * Case study images that open in the lightbox. The boxes around them clip
+ * what sticks out, so the focus ring goes on the box instead of the image.
+ */
+img[data-zoom-src] {
+  cursor: zoom-in;
+}
+
+:is(.frame, .band, .viewport) img[data-zoom-src]:focus-visible {
+  outline: none;
+}
+
+:is(.frame, .band, .viewport):has(img[data-zoom-src]:focus-visible) {
+  outline: var(--focus-width) solid var(--ink);
+  outline-offset: var(--focus-offset);
+}
+
+html:has(.lightbox[open]) {
+  overflow: hidden;
+}

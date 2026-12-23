@@ -14,6 +14,7 @@
 import { Image } from 'astro:assets';
 import { imageAsset } from '../../lib/assets';
 import { triple } from '../../lib/props';
+import { zoomable } from '../../lib/zoom';
 
 interface Props {
   label: string;
@@ -23,7 +24,13 @@ interface Props {
   slideWidth?: number;
 }
 
-const { label, images, panel = false, slideWidth } = Astro.props;
+const { label, panel = false, slideWidth } = Astro.props;
+const images = await Promise.all(
+  Astro.props.images.map(async ({ src, alt }) => {
+    const asset = imageAsset(src);
+    return { asset, alt, zoom: await zoomable(asset, alt) };
+  })
+);
 const height = triple(Astro.props.height);
 const vars =
   [
@@ -48,10 +55,11 @@ const chevron = 'M17.5 12.5 25 20l-7.5 7.5';
         images.map((image, i) => (
           <li class="slide" aria-roledescription="slide" aria-label={`${i + 1} of ${images.length}`}>
             <Image
-              src={imageAsset(image.src)}
+              src={image.asset}
               alt={image.alt}
               widths={[720, 1080, 1440, 1848]}
               sizes="(width >= 1200px) 924px, (width >= 810px) calc(100vw - 80px), calc(100vw - 32px)"
+              {...image.zoom}
             />
           </li>
         ))

@@ -69,6 +69,7 @@ const components = {
     schema: {
       text: fields.text({ label: 'Label', validation: { isRequired: true } }),
       nav: optText('Section nav label', 'Fill in to list this section in the side nav.'),
+      rail: optText('Name in the side nav', 'Only if the label above says too little on its own, such as "Part 1".'),
     },
   }),
 
@@ -116,6 +117,28 @@ const components = {
         { label: 'Images', itemLabel: (p) => p.fields.alt.value || p.fields.src.value },
       ),
       stack: fields.checkbox({ label: 'Stack on phones' }),
+    },
+  }),
+
+  Graphic: block({
+    label: 'Graphic (drawn diagram or cropped screens)',
+    schema: {
+      name: fields.text({
+        label: 'Name',
+        description: 'A file in src/components/case-study/graphics, without .astro, e.g. navigate/Journey',
+        validation: { isRequired: true },
+      }),
+      items: fields.array(
+        fields.object({
+          title: fields.text({ label: 'Title', validation: { isRequired: true } }),
+          body: fields.text({ label: 'Body', multiline: true }),
+        }),
+        {
+          label: 'Words',
+          description: 'Only for graphics that take their text from here.',
+          itemLabel: (p) => p.fields.title.value,
+        },
+      ),
     },
   }),
 

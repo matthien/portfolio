@@ -14,6 +14,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import SectionRail from '../../components/case-study/SectionRail.astro';
 import Figure from '../../components/case-study/Figure.astro';
 import FigureRow from '../../components/case-study/FigureRow.astro';
+import Graphic from '../../components/case-study/Graphic.astro';
 import Cards from '../../components/case-study/Cards.astro';
 import Callout from '../../components/case-study/Callout.astro';
 import Eyebrow from '../../components/case-study/Eyebrow.astro';
@@ -27,14 +28,17 @@ import QuoteCards from '../../components/case-study/QuoteCards.astro';
 import Statement from '../../components/case-study/Statement.astro';
 import Carousel from '../../components/case-study/Carousel.astro';
 import BeforeAfter from '../../components/case-study/BeforeAfter.astro';
+import Lightbox from '../../components/case-study/Lightbox.astro';
 import { videoUrl } from '../../lib/videos';
 import { countWords, navSections } from '../../lib/slug';
+import { zoomable } from '../../lib/zoom';
 
 /** Components every case study's MDX can use without importing them. */
 const components = {
   Section,
   Figure,
   FigureRow,
+  Graphic,
   Cards,
   Callout,
   Eyebrow,
@@ -84,6 +88,7 @@ const meta = [
 
 const heroImage = data.heroImage ?? data.cover;
 const heroAlt = data.heroImage ? (data.heroAlt ?? '') : (data.coverAlt ?? '');
+const heroZoom = heroImage && (await zoomable(heroImage, heroAlt));
 const sections = navSections(entry.body ?? '');
 ---
 
@@ -152,6 +157,7 @@ const sections = navSections(entry.body ?? '');
                 sizes="(width >= 900px) calc(100vw - 476px), calc(100vw - 96px)"
                 loading="eager"
                 fetchpriority="high"
+                {...heroZoom}
               />
             </div>
           ) : (
@@ -166,6 +172,7 @@ const sections = navSections(entry.body ?? '');
               sizes="(width >= 900px) calc(100vw - 348px), calc(100vw - 32px)"
               loading="eager"
               fetchpriority="high"
+              {...heroZoom}
             />
           )}
         </div>
@@ -231,6 +238,8 @@ const sections = navSections(entry.body ?? '');
       </div>
     </article>
   </div>
+
+  <Lightbox />
 </BaseLayout>
 
 <style>
@@ -319,15 +328,16 @@ const sections = navSections(entry.body ?? '');
 
   /*
    * Hero heights, as on the Framer site. The mockup is contained in the
-   * panel so the color shows around it; the panel is never taller than the
-   * window, and some pages fix its height on wide screens (heroBandHeight).
+   * panel so the color shows around it; the panel is never taller than
+   * --cs-hero-max, and some pages fix its height on wide screens (heroBandHeight).
    */
   .band {
+    --band-pad: var(--space-5);
     display: flex;
     align-items: center;
     justify-content: center;
-    max-height: 100vh;
-    padding: var(--space-5);
+    max-height: var(--cs-hero-max);
+    padding: var(--band-pad);
     border-radius: var(--radius-none);
     overflow: hidden;
   }
@@ -337,14 +347,14 @@ const sections = navSections(entry.body ?? '');
     width: auto;
     max-width: 100%;
     height: auto;
-    max-height: calc(100vh - 4rem);
+    max-height: calc(var(--cs-hero-max) - 2 * var(--band-pad));
     object-fit: contain;
   }
 
   /* Video hero: Framer steps its height at each breakpoint rather than keeping a ratio */
-  /* Never taller than --cs-embed-max; the player gives way inside the padding */
+  /* The player gives way inside the padding */
   .embed-panel {
-    max-height: var(--cs-embed-max);
+    max-height: var(--cs-hero-max);
     padding: var(--space-3);
     border-radius: var(--radius-none);
     background: var(--cs-surface-raised);
@@ -354,14 +364,14 @@ const sections = navSections(entry.body ?? '');
     display: block;
     width: 100%;
     height: 170px;
-    max-height: calc(var(--cs-embed-max) - 2 * var(--space-3));
+    max-height: calc(var(--cs-hero-max) - 2 * var(--space-3));
     border: 0;
     border-radius: var(--radius-none);
   }
 
-  /* Video hero: edge to edge; Framer cuts its box off at the window's height and crops the video */
+  /* Video hero: edge to edge, cropped evenly top and bottom where it would be too tall */
   .hero-video-box {
-    max-height: 100vh;
+    max-height: var(--cs-hero-max);
     overflow: hidden;
     border-radius: var(--radius-none);
   }
@@ -370,6 +380,7 @@ const sections = navSections(entry.body ?? '');
     display: block;
     width: 100%;
     height: auto;
+    max-height: var(--cs-hero-max);
     border-radius: var(--radius-none);
     object-fit: cover;
   }
@@ -378,14 +389,13 @@ const sections = navSections(entry.body ?? '');
     display: block;
     width: 100%;
     height: auto;
-    max-height: 100vh;
+    max-height: var(--cs-hero-max);
     object-fit: cover;
   }
 
   /* Some pages fix the bare image's height at each breakpoint (heroHeights) */
   .bare.sized {
     height: var(--hero-h-m);
-    max-height: none;
   }
 
   /* ---------- Body ---------- */
@@ -412,11 +422,7 @@ const sections = navSections(entry.body ?? '');
     }
 
     .band {
-      padding: var(--space-9);
-    }
-
-    .band img {
-      max-height: calc(100vh - 12rem);
+      --band-pad: var(--space-9);
     }
 
     .bare.sized {
@@ -429,7 +435,7 @@ const sections = navSections(entry.body ?? '');
 
     .embed {
       height: 344px;
-      max-height: calc(var(--cs-embed-max) - 2 * var(--space-5));
+      max-height: calc(var(--cs-hero-max) - 2 * var(--space-5));
     }
 
     .column {
@@ -457,7 +463,7 @@ const sections = navSections(entry.body ?? '');
     }
 
     .band {
-      padding: var(--space-8);
+      --band-pad: var(--space-8);
     }
   }
 

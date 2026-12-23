@@ -10,7 +10,7 @@ hoverVideo: home/videos/rocketpronotifications.mp4
 readTime: 8m read
 wordCount: 882 words
 role: Product Designer
-tools: Figma, Figjam
+tools: Figma, FigJam
 timeline: 3 weeks
 team: Rocket Pro
 heroImage: ../../assets/work/rocket-pro-notifications/cover.png
@@ -24,13 +24,13 @@ client: Rocket Mortgage
 navTitle: Rocket Mortgage Notifications
 ---
 <Section pad={[]} gap={[]} tabletMax={720}>
-  <Eyebrow text="Project overview" />
+  <Eyebrow text="Project overview" nav="Project" />
 
-  ## I designed Rocket Pro's first notification system for their mortgage broker web portal.
+  ## I designed Rocket Mortgage's first notification system for their mortgage broker web portal.
 
-  As a product design intern for the Rocket Pro team, I worked with product designers, content designers, researchers, and product managers to design Rocket Pro's first notification system. **This notification system would be shipped and built with my explorations as the foundation.** It is accessible to 25,000+ mortgage brokers across America.
+  As a product design intern for the Rocket Pro team, I worked with product designers, content designers, researchers, and product managers to design Rocket Mortgage's first notification system. **This notification system would be shipped and built with my explorations as the foundation.** It is accessible to 25,000+ mortgage brokers across America.
 
-  <Figure src="work/rocket-pro-notifications/notification-panel-walkthrough.mp4" alt="Notification panel walkthrough" labelCaption={false} ratio={1.526} fit="" size="full" panel />
+  <Graphic name="notifications/Walkthrough" />
 </Section>
 
 <Section pad={[]} gap={[]} tabletMax={720}>
@@ -38,7 +38,7 @@ navTitle: Rocket Mortgage Notifications
 
   ## What is Rocket Pro?
 
-  Rocket Pro is a division of Rocket Mortgage that provides technology, loan products, and operational support to mortgage brokers, independent loan officers, community banks, and credit unions. They provide a web portal that allows mortgage brokers to access all of their client's information and their loan status.
+  Rocket Pro is a division of Rocket Mortgage that provides technology, loan products, and operational support to mortgage brokers, independent loan officers, community banks, and credit unions. They provide a web portal that allows mortgage brokers to access all of their clients' information and their loan status.
 
   <Figure src="work/rocket-pro-notifications/03-context-rocket-pro-portal.png" alt="Rocket Pro portal" labelCaption={false} ratio={1.5625} fit="" size="half" panel={false} />
 </Section>
@@ -50,17 +50,17 @@ navTitle: Rocket Mortgage Notifications
 
   Currently, mortgage brokers are only able to receive critical notifications, or any notifications, through email. My content design partner and I uncovered that there are **58 different emails** that can be sent out for **a single client.** This combined with the fact that mortgage brokers can have dozens of clients outlines a real problem with clutter.
 
-  <Figure src="work/rocket-pro-notifications/04-problem-58-email-templates-for-a-single-client.png" alt="58 email templates for a single client" labelCaption={false} ratio={2.021} fit="" size="full" panel={false} />
+  <Graphic name="notifications/Emails" />
 </Section>
 
 <Section pad={[]} gap={[]} tabletMax={720}>
-  <Eyebrow text="Going deeper" />
+  <Eyebrow text="Going deeper" nav="Going deeper" />
 
-  ## The design of email inboxes make it hard to convey urgency.
+  ## The design of email inboxes makes it hard to convey urgency.
 
-  Beyond the amount of emails one can receive, the design of an inbox makes it hard to convey urgency. It's easy for emails to look similar and that makes it hard for brokers to distinguish the ones that are important.
+  Beyond the number of emails one can receive, the design of an inbox makes it hard to convey urgency. It's easy for emails to look similar and that makes it hard for brokers to distinguish the ones that are important.
 
-  <Figure src="work/rocket-pro-notifications/05-going-deeper-a-broker-s-inbox-every-email-looking-alike.png" alt="A broker's inbox — every email looking alike" labelCaption={false} ratio={1.481} fit="" size="full" panel />
+  <Graphic name="notifications/Inbox" />
 </Section>
 
 <Section pad={[]} gap={[]}>
@@ -70,13 +70,13 @@ navTitle: Rocket Mortgage Notifications
 
   Designing for the portal was the most obvious solution because prior research done on mortgage brokers shows that they spend a majority of their time on a desktop device.
 
-  <Cards items={[{"title":"Web Portal","body":"Mortgage broker's primary platform.","icon":"yes"},{"title":"Email","body":"Current medium of notifications.","icon":"yes"}]} size="" cols={[]} muted={false} outline={false} top={false} />
+  <Cards items={[{"title":"Web Portal","body":"Mortgage brokers' primary platform.","icon":"yes"},{"title":"Email","body":"Current medium of notifications.","icon":"yes"}]} size="" cols={[]} muted={false} outline={false} top={false} />
 
   <Cards items={[{"title":"SMS Messaging","body":"Not currently available.","icon":"no"},{"title":"Mobile App","body":"Not currently available.","icon":"no"}]} size="" cols={[]} muted={false} outline={false} top={false} />
 </Section>
 
 <Section pad={[]} gap={[]}>
-  <Eyebrow text="Organizing" />
+  <Eyebrow text="Organizing" nav="Organizing" />
 
   ## Categorizing 58 different email templates
 
@@ -98,13 +98,13 @@ navTitle: Rocket Mortgage Notifications
 </Section>
 
 <Section pad={[]} gap={[]}>
-  <Eyebrow text="Design justification" />
+  <Eyebrow text="Design justification" nav="Design justification" />
 
   ## Bucketed View vs. Full View
 
-  When designs started, there were two trains of thought: one design where a notification overlay shows all notifications in on tab and one where the notifications are separated into their own respective tabs.
+  When designs started, there were two trains of thought: one design where a notification overlay shows all notifications in one tab and one where the notifications are separated into their own respective tabs.
 
-  <Figure src="work/rocket-pro-notifications/08-design-justification-bucketed-view-and-full-view-side-by-side.png" alt="Bucketed view and full view, side by side" labelCaption={false} height={216} fit="contain" size="full" panel={false} />
+  <Graphic name="notifications/Views" />
 </Section>
 
 <Section pad={[]} gap={[]}>
@@ -112,9 +112,9 @@ navTitle: Rocket Mortgage Notifications
 
   ## Finding what's best for our users
 
-  Partnering with the internal research team, two of my designs were used in a research study with five mortgage brokers. The goal was to understand which of the designs best suited our user's needs.
+  Partnering with the internal research team, two of my designs were used in a research study with five mortgage brokers. The goal was to understand which of the designs best suited our users' needs.
 
-  <FigureRow items={[{"src":"work/rocket-pro-notifications/09-testing-design-1-all-notifications.jpg","alt":"Design 1: All notifications","caption":"**Design 1:** All notifications","ratio":0.548,"fit":"contain"},{"src":"work/rocket-pro-notifications/10-testing-design-2-tabbed-notifications.png","alt":"Design 2: Tabbed notifications","caption":"**Design 2:** Tabbed notifications","ratio":0.548,"fit":"contain"}]} stack />
+  <Graphic name="notifications/Tested" />
 </Section>
 
 <Section pad={[]} gap={[]}>
@@ -124,11 +124,11 @@ navTitle: Rocket Mortgage Notifications
 
   Of the five tests conducted, four participants preferred the tabbed notification approach. While various reasons were given, the recurring one was a desire to see the most urgent notifications without the other notifications cluttering the display.
 
-  <Figure src="work/rocket-pro-notifications/11-test-results-participant-preference-across-the-five-sessions.png" alt="Participant preference across the five sessions" labelCaption={false} height={150} fit="contain" size="full" panel={false} />
+  <Graphic name="notifications/Quotes" />
 </Section>
 
 <Section pad={[]} gap={[]}>
-  <Eyebrow text="Edge cases" />
+  <Eyebrow text="Edge cases" nav="Edge cases" />
 
   ## Not all problems can be solved with one solution
 
@@ -142,7 +142,7 @@ navTitle: Rocket Mortgage Notifications
 
   For three weeks, I worked alongside content designers, senior UX researchers, and senior product designers to come up with the foundation of a notification system.
 
-  <Figure src="work/rocket-pro-notifications/notification-panel-walkthrough.mp4" alt="Notification panel walkthrough" labelCaption={false} ratio={1.526} fit="" size="full" panel />
+  <Graphic name="notifications/Walkthrough" />
 </Section>
 
 <Section pad={[]} gap={[]}>

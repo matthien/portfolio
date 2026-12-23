@@ -1,0 +1,109 @@
+---
+/* 08: what each of the two approaches means for brokers. Outlined boxes with red headers, straight on the page. */
+import Plate from '../../Plate.astro';
+
+const views = [
+  {
+    name: 'Bucketed View',
+    points: [
+      'Updates are mapped out to be displayed in different areas.',
+      'Brokers and loan officers can easily find the most urgent notifications.',
+      'More clicks are required to get to specific notifications.',
+    ],
+  },
+  {
+    name: 'Full View',
+    points: [
+      'All updates are shown in one screen.',
+      'Brokers and loan officers only have to click one button to see all of their notifications.',
+      'There is a higher chance of the notifications overlay becoming overfilled.',
+    ],
+  },
+];
+---
+
+<Plate bare>
+  <div class="views">
+    {
+      views.map((view) => (
+        <div class="view">
+          <p class="name">{view.name}</p>
+          <ol role="list">
+            {view.points.map((point, i) => (
+              <li class="point"><span class="n">{i + 1}</span>{point}</li>
+            ))}
+          </ol>
+        </div>
+      ))
+    }
+  </div>
+</Plate>
+
+<style>
+  .views {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .view {
+    min-width: 0;
+  }
+
+  /* The red header closes the box at the top */
+  .view ol {
+    border: 1px solid var(--cs-divider);
+    border-top: 0;
+  }
+
+  .name {
+    padding: var(--space-3) var(--space-4);
+    font-size: var(--cs-size-lead);
+    font-weight: var(--weight-semibold);
+    line-height: var(--leading);
+    background: var(--red);
+    color: #ffffff;
+  }
+
+  .point {
+    display: flex;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    font-size: var(--cs-size-body);
+    line-height: var(--leading);
+  }
+
+  .point + .point {
+    border-top: 1px solid var(--cs-divider);
+  }
+
+  .n {
+    flex: none;
+    color: var(--tag-ink);
+    font-family: var(--font-mono);
+    font-size: var(--size-pill);
+    line-height: calc(var(--cs-size-body) * var(--leading));
+  }
+
+  /* Side by side, the two share their rows so the points line up */
+  @container (width >= 600px) {
+    .views {
+      grid-template: repeat(4, auto) / repeat(2, minmax(0, 1fr));
+      column-gap: var(--space-4);
+      row-gap: 0;
+    }
+
+    .view,
+    .view ol {
+      display: grid;
+      grid-template-rows: subgrid;
+    }
+
+    .view {
+      grid-row: span 4;
+    }
+
+    .view ol {
+      grid-row: span 3;
+    }
+  }
+</style>

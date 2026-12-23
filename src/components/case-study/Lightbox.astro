@@ -1,0 +1,249 @@
+---
+/*
+ * One lightbox per case study page. Every image that carries the
+ * `zoomable` attributes (see src/lib/zoom.ts) opens in it: the whole image,
+ * uncropped, as large as fits the window. Clicking the image again shows it
+ * larger, and it then scrolls in every direction, which is what makes wide
+ * diagrams readable on a phone.
+ *
+ * Closes with Escape, the X, or a click beside the image; focus goes back to
+ * the image that opened it. Without JavaScript the images are plain images.
+ */
+---
+
+<dialog class="lightbox" aria-label="Enlarged image" data-lightbox>
+  <div class="stage" data-lightbox-stage>
+    <button class="zoom" type="button" data-lightbox-zoom>
+      <img src="data:," alt="" data-lightbox-image />
+    </button>
+  </div>
+  <button class="close" type="button" aria-label="Close image" data-lightbox-close>
+    <span class="bar" aria-hidden="true"></span>
+    <span class="bar" aria-hidden="true"></span>
+  </button>
+</dialog>
+
+<script>
+  /* How much larger than its fitted size an image gets when it's clicked */
+  const ZOOM = 2.5;
+  /* Not worth a second step if the image would grow by less than this */
+  const MIN_ZOOM = 1.15;
+
+  let controller: AbortController | undefined;
+
+  /* Set up again after each in-place navigation (ClientRouter), where this script doesn't run again */
+  function initLightbox() {
+    controller?.abort();
+    const dialog = document.querySelector<HTMLDialogElement>('[data-lightbox]');
+    if (!dialog) return;
+    controller = new AbortController();
+    const { signal } = controller;
+
+    const stage = dialog.querySelector<HTMLElement>('[data-lightbox-stage]')!;
+    const zoom = dialog.querySelector<HTMLButtonElement>('[data-lightbox-zoom]')!;
+    const image = dialog.querySelector<HTMLImageElement>('[data-lightbox-image]')!;
+    const close = dialog.querySelector<HTMLButtonElement>('[data-lightbox-close]')!;
+
+    let current: HTMLImageElement | undefined;
+    let zoomed = false;
+    let fitted = 0;
+    let largest = 0;
+
+    /* Sizes the image for the window; called again when the window changes */
+    const layout = () => {
+      if (!current) return;
+      const width = Number(current.dataset.zoomWidth);
+      const height = Number(current.dataset.zoomHeight);
+      const style = getComputedStyle(stage);
+      const roomX = stage.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+      const roomY = stage.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+      /* A small image is never blown up past its own size, or the size it has in the page */
+      const natural = Math.max(width, current.getBoundingClientRect().width);
+      fitted = Math.min(natural, roomX, (roomY * width) / height);
+      largest = Math.min(natural, fitted * ZOOM);
+      const canZoom = largest / fitted >= MIN_ZOOM;
+      if (!canZoom) zoomed = false;
+      zoom.disabled = !canZoom;
+      zoom.classList.toggle('zoomed', zoomed);
+      zoom.setAttribute('aria-label', `${zoomed ? 'Zoom out' : 'Zoom in'}: ${image.alt}`);
+      image.style.width = `${zoomed ? largest : fitted}px`;
+    };
+
+    const open = (trigger: HTMLImageElement) => {
+      current = trigger;
+      zoomed = false;
+      image.alt = trigger.alt;
+      image.width = Number(trigger.dataset.zoomWidth);
+      image.height = Number(trigger.dataset.zoomHeight);
+      /* The copy already on the page shows at once, until the sharper one is in */
+      image.src = trigger.currentSrc || trigger.src;
+      const sharp = new Image();
+      sharp.src = trigger.dataset.zoomSrc!;
+      sharp.decode().then(
+        () => {
+          if (current === trigger) image.src = sharp.src;
+        },
+        () => {}
+      );
+      dialog.showModal();
+      layout();
+      stage.scrollTo(0, 0);
+      close.focus({ preventScroll: true });
+    };
+
+    for (const trigger of document.querySelectorAll<HTMLImageElement>('img[data-zoom-src]')) {
+      trigger.tabIndex = 0;
+      trigger.setAttribute('role', 'button');
+      trigger.setAttribute('aria-haspopup', 'dialog');
+      trigger.addEventListener('click', () => open(trigger), { signal });
+      trigger.addEventListener(
+        'keydown',
+        (event) => {
+          if (event.key !== 'Enter' && event.key !== ' ') return;
+          event.preventDefault();
+          open(trigger);
+        },
+        { signal }
+      );
+    }
+
+    zoom.addEventListener('click', (event) => {
+      /* Keep the point that was clicked in place; from the keyboard, the middle */
+      const before = image.getBoundingClientRect();
+      const byPointer = event.detail > 0;
+      const x = byPointer ? (event.clientX - before.left) / before.width : 0.5;
+      const y = byPointer ? (event.clientY - before.top) / before.height : 0.5;
+      const atX = byPointer ? event.clientX : stage.clientWidth / 2;
+      const atY = byPointer ? event.clientY : stage.clientHeight / 2;
+      zoomed = !zoomed;
+      layout();
+      const after = image.getBoundingClientRect();
+      stage.scrollBy({
+        left: after.left + after.width * x - atX,
+        top: after.top + after.height * y - atY,
+        behavior: 'instant',
+      });
+    });
+
+    close.addEventListener('click', () => dialog.close());
+    stage.addEventListener('click', (event) => {
+      if (event.target === stage) dialog.close();
+    });
+    dialog.addEventListener('close', () => {
+      current = undefined;
+    });
+    window.addEventListener('resize', layout, { signal });
+  }
+
+  initLightbox();
+  document.addEventListener('astro:after-swap', initLightbox);
+</script>
+
+<style>
+  .lightbox {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--ink);
+  }
+
+  .lightbox::backdrop {
+    background: none;
+  }
+
+  /* Leaves room for the close button above the image, and the same below */
+  .stage {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    padding: calc(var(--tap) + var(--space-5)) var(--space-3);
+    overflow: auto;
+    overscroll-behavior: contain;
+    cursor: zoom-out;
+  }
+
+  /* Auto margins centre the image, and let it scroll from its corner once it's larger than the window */
+  .zoom {
+    flex: none;
+    margin: auto;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-none);
+    background: none;
+    cursor: zoom-in;
+  }
+
+  .zoom.zoomed {
+    cursor: zoom-out;
+  }
+
+  .zoom:disabled {
+    cursor: default;
+  }
+
+  .zoom img {
+    display: block;
+    max-width: none;
+    height: auto;
+  }
+
+  /* In the same spot, and drawn the same way, as the phone menu button */
+  .close {
+    position: absolute;
+    top: calc(var(--space-4) + (var(--size-mobile-header) * var(--leading) - var(--tap)) / 2);
+    right: calc(var(--space-3) - (var(--tap) - var(--bar-w)) / 2);
+    display: grid;
+    place-items: center;
+    width: var(--tap);
+    height: var(--tap);
+    padding: 0;
+    border: 0;
+    background: var(--bg);
+    color: var(--ink);
+    cursor: pointer;
+  }
+
+  .bar {
+    grid-area: 1 / 1;
+    width: var(--bar-w);
+    height: var(--bar-h);
+    background: currentColor;
+    rotate: 45deg;
+  }
+
+  .bar:last-child {
+    rotate: -45deg;
+  }
+
+  .close:focus-visible {
+    outline-offset: calc(-1 * var(--focus-width));
+  }
+
+  @media (width >= 900px) {
+    .stage {
+      padding-inline: calc(var(--tap) + var(--space-5));
+    }
+
+    .close {
+      right: var(--space-4);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .lightbox[open] {
+      animation: lightbox-in var(--dur-fade) var(--ease);
+    }
+  }
+
+  @keyframes lightbox-in {
+    from {
+      opacity: 0;
+    }
+  }
+</style>

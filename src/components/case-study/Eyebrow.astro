@@ -8,6 +8,8 @@ import { slugify } from '../../lib/slug';
 
 interface Props {
   nav?: string;
+  /** The section's name in the rail, where the eyebrow's own text says too little ("Part 1"). */
+  rail?: string;
   /** The label. The editor writes it here; hand-written MDX can use the slot. */
   text?: string;
 }

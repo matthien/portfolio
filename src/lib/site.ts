@@ -24,15 +24,9 @@ export type NavItem = { label: string; href: string; sub?: boolean };
 export const nav: readonly NavItem[] = [
   { label: 'Work', href: '/' },
   { label: 'About', href: '/about' },
-  { label: 'Thoughtscape', href: '/thoughtscape' },
+  { label: 'Play', href: '/thoughtscape' },
   { label: 'Design System', href: '/thoughtscape/design-system', sub: true },
 ];
-
-/** The nav with the case studies listed as subpage links under Work (the sidebar). */
-export function navWithWork(work: readonly { label: string; href: string }[]): NavItem[] {
-  const [first, ...rest] = nav;
-  return [first, ...work.map((item) => ({ ...item, sub: true })), ...rest];
-}
 
 /**
  * "Work" stays active on case study pages (/work/[slug]). A link also stays

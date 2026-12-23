@@ -1,0 +1,98 @@
+---
+/* 05: what the Sales Coach does at each stage of a conversation. */
+import Plate from '../../Plate.astro';
+
+const stages = [
+  { name: 'Initiating', steps: ['Introduction', 'Dialogue', 'Persona feelings', 'Prompt for response'] },
+  { name: 'Mid-conversation', steps: ['Evaluate response', 'What can improve', 'Next step of dialogue'] },
+  { name: 'Ending', steps: ['Closing statement', 'Learning objectives', 'Options to continue', 'AI disclaimer'] },
+];
+---
+
+<Plate label="The three stages of a conversation and the steps in each">
+  <div class="flow">
+    {
+      stages.map((stage, i) => (
+        <>
+          {i > 0 && <span class="wire" aria-hidden="true" />}
+          <div class="stage">
+            <p class="tile red"><span class="name">{stage.name}</span></p>
+            <ol role="list">
+              {stage.steps.map((step, n) => (
+                <li class="step"><span class="n">{n + 1}</span>{step}</li>
+              ))}
+            </ol>
+          </div>
+        </>
+      ))
+    }
+  </div>
+</Plate>
+
+<style>
+  .stage {
+    min-width: 0;
+  }
+
+  .step {
+    display: flex;
+    gap: 12px;
+    padding: 14px var(--space-3);
+    background: var(--bg);
+    font-size: var(--cs-size-body);
+    line-height: 1.4;
+  }
+
+  .step + .step {
+    border-top: 1px solid var(--line);
+  }
+
+  .n {
+    flex: none;
+    color: var(--tag-ink);
+    font-family: var(--font-mono);
+    font-size: var(--size-pill);
+    line-height: calc(var(--cs-size-body) * 1.4);
+  }
+
+  .wire {
+    height: 32px;
+  }
+
+  .wire::before {
+    left: calc(50% - 0.75px);
+    top: 6px;
+    bottom: 6px;
+    width: 1.5px;
+  }
+
+  .wire::after {
+    left: calc(50% - var(--tip) / 2);
+    bottom: 6px;
+    rotate: 135deg;
+  }
+
+  @container (width >= 600px) {
+    .flow {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 32px minmax(0, 1fr) 32px minmax(0, 1fr);
+      align-items: start;
+    }
+
+    /* Level with the red headers */
+    .wire {
+      height: calc(var(--cs-size-lead) * 1.4 + 2 * var(--space-3));
+    }
+
+    .wire::before {
+      inset: calc(50% - 0.75px) 6px auto;
+      width: auto;
+      height: 1.5px;
+    }
+
+    .wire::after {
+      inset: calc(50% - var(--tip) / 2) 6px auto auto;
+      rotate: 45deg;
+    }
+  }
+</style>

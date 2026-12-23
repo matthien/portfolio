@@ -1,0 +1,22 @@
+---
+/*
+ * A drawn graphic or a set of cropped screens in a case study, by name:
+ * <Graphic name="navigate/Journey" /> shows graphics/navigate/Journey.astro.
+ * `items` carries the words of those that take their text from the case study.
+ */
+interface Props {
+  name: string;
+  items?: { title: string; body?: string }[];
+}
+
+const graphics = import.meta.glob<(props: any) => any>('./graphics/*/*.astro', {
+  eager: true,
+  import: 'default',
+});
+
+const { name, items } = Astro.props;
+const Drawn = graphics[`./graphics/${name}.astro`];
+if (!Drawn) throw new Error(`Graphic not found: src/components/case-study/graphics/${name}.astro`);
+---
+
+<div class="graphic"><Drawn items={items} /></div>

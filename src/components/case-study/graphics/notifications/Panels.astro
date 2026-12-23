@@ -1,0 +1,78 @@
+---
+/*
+ * Notification panels side by side at one scale, each cut off at the same
+ * height by the bottom of the plate. Opening one shows the whole panel.
+ */
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import Plate from '../../Plate.astro';
+import { zoomable } from '../../../../lib/zoom';
+
+interface Props {
+  panels: { src: ImageMetadata; alt: string; name?: string; title?: string }[];
+  /** How much of the panel shows, in pixels of the image. */
+  cut: number;
+}
+
+const { cut } = Astro.props;
+const panels = await Promise.all(
+  Astro.props.panels.map(async (panel) => ({ ...panel, zoom: await zoomable(panel.src, panel.alt) })),
+);
+---
+
+<Plate flush>
+  <div class="panels">
+    {
+      panels.map(({ src, alt, name, title, zoom }) => (
+        <figure style={`--grow: ${src.width}; --ratio: ${src.width} / ${cut}`}>
+          {name && (
+            <figcaption>
+              <strong>{name}</strong> {title}
+            </figcaption>
+          )}
+          <Image src={src} alt={alt} widths={[480, 840, 1260]} sizes="(width >= 1200px) 440px, (width >= 700px) 50vw, calc(100vw - 64px)" {...zoom} />
+        </figure>
+      ))
+    }
+  </div>
+</Plate>
+
+<style>
+  .panels {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  figure {
+    min-width: 0;
+    margin: 0;
+  }
+
+  figcaption {
+    margin-bottom: var(--space-2);
+    font-size: var(--cs-size-body);
+    line-height: var(--leading);
+  }
+
+  strong {
+    font-weight: var(--weight-semibold);
+  }
+
+  figure :global(img) {
+    aspect-ratio: var(--ratio);
+    object-fit: cover;
+    object-position: top;
+  }
+
+  @container (width >= 600px) {
+    .panels {
+      display: flex;
+      gap: var(--space-4);
+    }
+
+    /* Widths follow the panels' own, so their text comes out the same size */
+    figure {
+      flex: var(--grow) 1 0;
+    }
+  }
+</style>

@@ -1,0 +1,29 @@
+---
+/* 05: the broker's inbox, cropped to the emails; closer in on phones. */
+import { getImage } from 'astro:assets';
+import Plate from '../../Plate.astro';
+import { zoomable } from '../../../../lib/zoom';
+import inbox from '../../../../assets/work/rocket-pro-notifications/05-inbox-emails-cropped.png';
+import phone from '../../../../assets/work/rocket-pro-notifications/05-inbox-emails-cropped-phone.png';
+
+const alt = "A broker's inbox, where nearly every email is from Rocket Mortgage and looks the same";
+const widths = [1000, 1720, 2332];
+const wide = await Promise.all(widths.map((width) => getImage({ src: inbox, width })));
+const near = await getImage({ src: phone, width: 1100 });
+---
+
+<Plate flush>
+  <picture>
+    <source media="(width < 600px)" srcset={near.src} width={phone.width} height={phone.height} />
+    <img
+      src={wide[1].src}
+      srcset={wide.map((image, i) => `${image.src} ${widths[i]}w`).join(', ')}
+      sizes="(width >= 1200px) 860px, calc(100vw - 64px)"
+      width={inbox.width}
+      height={inbox.height}
+      alt={alt}
+      loading="lazy"
+      {...await zoomable(inbox, alt)}
+    />
+  </picture>
+</Plate>
