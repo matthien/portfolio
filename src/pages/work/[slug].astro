@@ -403,8 +403,8 @@ const sections = navSections(entry.body ?? '');
   .column {
     width: 100%;
     min-width: 0;
-    /* With the layout's 24px below, the page ends 32px under the body as before */
-    padding: var(--space-3) 0 var(--space-2);
+    /* No space of its own below: the page ends 40px above the footer, like the others */
+    padding: var(--space-3) 0 0;
   }
 
   @media (width >= 810px) {
@@ -439,7 +439,7 @@ const sections = navSections(entry.body ?? '');
     }
 
     .column {
-      padding: var(--space-6) 0 72px;
+      padding: var(--space-6) 0 0;
     }
   }
 

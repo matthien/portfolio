@@ -299,6 +299,11 @@ html.menu-open {
   }
 }
 
+/* The last section ends the page, so the space below it is the page's own */
+.cs-body > .cs-section:last-child {
+  padding-bottom: 0;
+}
+
 /* The opening text: eyebrow, heading and intro paragraphs 16px apart */
 .cs-section > .eyebrow + *,
 .cs-section > .eyebrow + h2 + p {

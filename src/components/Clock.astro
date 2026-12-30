@@ -1,0 +1,47 @@
+---
+/*
+ * The time in New York, at the bottom of the sidebar: "3:07 PM, NEW YORK CITY",
+ * in the footer's style (t-mono sets the capitals).
+ * It follows New York's own clock, daylight saving included, wherever the
+ * visitor is. The site is built ahead of time, so the line is filled in by the
+ * script and stays empty without it.
+ */
+---
+
+<p class="clock t-mono muted" data-clock></p>
+
+<script>
+  const format = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/New_York',
+    hour: 'numeric',
+    minute: '2-digit',
+    hour12: true,
+  });
+
+  const show = () => {
+    const parts = Object.fromEntries(format.formatToParts().map(({ type, value }) => [type, value]));
+    const text = `${parts.hour}:${parts.minute} ${parts.dayPeriod.toLowerCase()}, New York City`;
+    document.querySelectorAll('[data-clock]').forEach((clock) => {
+      if (clock.textContent !== text) clock.textContent = text;
+    });
+  };
+
+  // Changes as the minute does
+  const tick = () => {
+    show();
+    window.setTimeout(tick, 60_000 - (Date.now() % 60_000));
+  };
+  tick();
+
+  // Timers sleep with the tab, and a new page can bring its own sidebar
+  document.addEventListener('visibilitychange', show);
+  document.addEventListener('astro:after-swap', show);
+</script>
+
+<style>
+  .clock {
+    /* Down to the bottom of the sidebar, at least 32px below the links */
+    margin-top: auto;
+    padding-top: var(--space-5);
+  }
+</style>

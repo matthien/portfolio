@@ -1,7 +1,6 @@
 ---
 import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import CursorLabel from '../components/CursorLabel.astro';
 import { experience, photos } from '../data/experience';
 
 const paragraphs = [
@@ -73,15 +72,13 @@ const photoSizes =
       }
     </div>
   </div>
-
-  {photos.some((photo) => photo.hover) && <CursorLabel grid=".photos" items=".photo[data-cursor-label]" />}
 </BaseLayout>
 
 <style>
-  .about {
-    container: about / inline-size;
-  }
-
+  /*
+   * The photos wrap below the text once the row is narrower than
+   * text (400) + gap (96) + photos minimum (360) = 856px.
+   */
   .row {
     display: flex;
     flex-wrap: wrap;
@@ -90,10 +87,7 @@ const photoSizes =
     row-gap: var(--space-8);
   }
 
-  /* Text column: stays in view while the photos scroll past */
   .text {
-    position: sticky;
-    top: var(--space-6);
     flex: 0 1 var(--about-text);
     min-width: var(--about-text-min);
   }
@@ -146,42 +140,12 @@ const photoSizes =
     background: var(--media-placeholder);
     border-radius: var(--radius-none);
     overflow: hidden;
-    transition:
-      transform var(--dur-hover) var(--ease),
-      box-shadow var(--dur-hover) var(--ease);
-  }
-
-  /* Same lift and shadow as the homepage thumbnails */
-  .photo:has(img):hover {
-    transform: translateY(var(--hover-lift));
-    box-shadow: var(--hover-shadow);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .photo {
-      transition: box-shadow var(--dur-hover) var(--ease);
-    }
-
-    .photo:has(img):hover {
-      transform: none;
-    }
   }
 
   .photo :global(img) {
     width: 100%;
     height: 100%;
     object-fit: cover;
-  }
-
-  /*
-   * The photos wrap below the text once the row is narrower than
-   * text (400) + gap (96) + photos minimum (360) = 856px.
-   * The text column stops being sticky then.
-   */
-  @container about (width < 856px) {
-    .text {
-      position: static;
-    }
   }
 
   @media (width < 900px) {
@@ -193,7 +157,6 @@ const photoSizes =
     }
 
     .text {
-      position: static;
       flex: none;
       min-width: 0;
     }

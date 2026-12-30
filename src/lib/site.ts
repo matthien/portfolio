@@ -11,7 +11,8 @@ export const site = {
     'Matthew Thien is a product designer who designs and builds products that make complicated things easier to understand.',
   bio: [
     'is a product designer who designs and builds products that make complicated things easier to understand.',
-    'Currently working on Thoughtscape and solving problems at GMC Technologies. Previously, worked on products across Rocket Mortgage, Rocket Pro, and Hooked on Phonics.',
+    'Currently designing at Spero Labs and working on Thoughtscape.',
+    'Previously at Rocket Mortgage, Pratt Institute Libraries, and Asian\u00a0CineVision.',
   ],
 } as const;
 

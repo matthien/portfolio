@@ -23,6 +23,7 @@ const { href, title, headline, tag, detail, cover, hoverVideo, external = false 
 
 <a
   class:list={['card', { 'has-video': hoverVideo }]}
+  data-cursor-label="READ CASE STUDY →"
   href={href}
   {...external && { target: '_blank', rel: 'noopener' }}
   data-astro-reload={external ? undefined : ''}
@@ -172,10 +173,22 @@ const { href, title, headline, tag, detail, cover, hoverVideo, external = false 
     aspect-ratio: auto;
     overflow: hidden;
     background: var(--media-placeholder);
-    transition:
-      filter var(--dur-hover) var(--ease),
-      transform var(--dur-hover) var(--ease),
-      box-shadow var(--dur-hover) var(--ease);
+    transition: filter var(--dur-hover) var(--ease);
+  }
+
+  /* A hairline that fades in with the video, so white ones don't blend into the page */
+  .media::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    box-shadow: inset 0 0 0 1px var(--line);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--dur-hover) var(--ease);
+  }
+
+  .media:has(.video.is-playing)::after {
+    opacity: 1;
   }
 
   /* The thumbnail sets the card's height at its own aspect ratio */
@@ -203,11 +216,9 @@ const { href, title, headline, tag, detail, cover, hoverVideo, external = false 
 
   .card:hover .media {
     filter: brightness(var(--hover-dim));
-    transform: translateY(var(--hover-lift));
-    box-shadow: var(--hover-shadow);
   }
 
-  /* Cards with a video lift but don't dim, so the video plays at full brightness */
+  /* Cards with a video don't dim, so the video plays at full brightness */
   @media (prefers-reduced-motion: no-preference) {
     .card.has-video:hover .media {
       filter: none;
@@ -363,16 +374,6 @@ const { href, title, headline, tag, detail, cover, hoverVideo, external = false 
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .media {
-      transition:
-        filter var(--dur-hover) var(--ease),
-        box-shadow var(--dur-hover) var(--ease);
-    }
-
-    .card:hover .media {
-      transform: none;
-    }
-
     .video {
       display: none;
     }

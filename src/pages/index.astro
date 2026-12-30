@@ -2,7 +2,6 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ProjectCard from '../components/ProjectCard.astro';
-import CursorLabel from '../components/CursorLabel.astro';
 import { videoUrl } from '../lib/videos';
 
 const work = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
@@ -43,17 +42,9 @@ const columns = [0, 1].map((column) =>
       ))
     }
   </div>
-  <CursorLabel grid=".grid" />
 </BaseLayout>
 
 <style>
-  /* The arrow stays; the cursor label says where the card goes */
-  @media (hover: hover) and (pointer: fine) {
-    .grid :global(a.card) {
-      cursor: default;
-    }
-  }
-
   .grid {
     display: flex;
     align-items: flex-start;

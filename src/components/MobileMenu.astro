@@ -1,6 +1,6 @@
 ---
 import { site } from '../lib/site';
-import ContactLinks from './ContactLinks.astro';import NavLinks from './NavLinks.astro';
+import NavLinks from './NavLinks.astro';
 
 interface Props {
   pathname: string;
@@ -30,10 +30,6 @@ const { pathname } = Astro.props;
   <div class="links">
     <NavLinks pathname={pathname} variant="menu" />
   </div>
-  <div class="contact-wrap">
-    <ContactLinks variant="menu" />
-  </div>
-  <p class="footer t-mono muted">{site.footer}</p>
 </div>
 
 <style>
@@ -113,17 +109,6 @@ const { pathname } = Astro.props;
   }
 
   .links {
-    margin-top: var(--space-5);
-    /* Minimum space between the two link groups on a short screen */
-    margin-bottom: var(--space-5);
-  }
-
-  /* Pushes the contact links and copyright to the bottom */
-  .contact-wrap {
-    margin-top: auto;
-  }
-
-  .footer {
     margin-top: var(--space-5);
   }
 

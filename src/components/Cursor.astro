@@ -1,0 +1,146 @@
+---
+/*
+ * The custom cursor, from the Framer portfolio. It replaces the pointer on
+ * devices that can hover, sits exactly on it, and has three looks:
+ *
+ *   dot     the default
+ *   link    larger and half see-through, over anything clickable except photos
+ *           that open in the lightbox, which keep the dot
+ *   label   a pill with text, over an element with data-cursor-label="TEXT"
+ *
+ * The normal pointer comes back where this one can't follow or would get in
+ * the way: embeds, videos with controls, text fields, the lightbox, and
+ * anything marked data-cursor="none".
+ *
+ * Its color is the page's ink, so it turns white on the dark Thoughtscape
+ * pages. It is kept across navigations (transition:persist), like the sidebar.
+ */
+---
+
+<div class="cursor" aria-hidden="true" data-cursor-el data-kind="none" transition:persist="cursor">
+  <span class="label t-mono" data-cursor-text></span>
+</div>
+
+<script>
+  const NATIVE = '[data-cursor="none"], iframe, dialog, video[controls], textarea, input[type="text"]';
+  const LINK =
+    'a[href], button:not(:disabled), summary, label, select, input[type="range"], [role="button"]:not([data-zoom-src])';
+
+  const el = document.querySelector<HTMLElement>('[data-cursor-el]');
+  const text = document.querySelector<HTMLElement>('[data-cursor-text]');
+
+  if (el && text && matchMedia('(any-hover: hover)').matches) {
+    let x = -1;
+    let y = -1;
+    let key = '';
+
+    const lookAt = () => {
+      if (x < 0) return;
+      const target = document.elementFromPoint(x, y);
+      const label = target?.closest<HTMLElement>('[data-cursor-label]')?.dataset.cursorLabel;
+      let kind = 'dot';
+      if (!target || target.closest(NATIVE)) kind = 'none';
+      else if (label) kind = 'label';
+      else if (target.closest(LINK)) kind = 'link';
+
+      // Set every time: a navigation replaces the page's classes
+      document.documentElement.classList.toggle('custom-cursor', kind !== 'none');
+      const next = kind === 'label' ? `label ${label}` : kind;
+      if (next === key) return;
+      key = next;
+      el.dataset.kind = kind;
+      if (kind === 'label') {
+        text.textContent = label!;
+        const { paddingLeft, paddingRight } = getComputedStyle(el);
+        el.style.width = `${text.getBoundingClientRect().width + parseFloat(paddingLeft) + parseFloat(paddingRight)}px`;
+      } else {
+        el.style.width = '';
+      }
+    };
+
+    const move = (event: PointerEvent) => {
+      if (event.pointerType === 'touch') return;
+      x = event.clientX;
+      y = event.clientY;
+      lookAt();
+      el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
+      el.style.opacity = '1';
+    };
+    addEventListener('pointermove', move, { passive: true });
+    // Entering an embed sends no more moves, only this
+    addEventListener('pointerover', move, { passive: true });
+
+    // The page can change under a still pointer: the lightbox, a new page
+    const recheck = () => requestAnimationFrame(lookAt);
+    document.addEventListener('click', recheck);
+    document.addEventListener('close', recheck, true);
+    document.addEventListener('astro:after-swap', lookAt);
+
+    const hide = () => (el.style.opacity = '0');
+    document.documentElement.addEventListener('mouseleave', hide);
+    addEventListener('blur', hide);
+  }
+</script>
+
+<style>
+  .cursor {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: var(--z-cursor);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: var(--cursor-dot);
+    height: var(--cursor-dot);
+    border-radius: var(--cursor-radius);
+    background: var(--ink);
+    opacity: 0;
+    overflow: clip;
+    pointer-events: none;
+    will-change: transform;
+    transition:
+      width var(--dur-cursor) var(--ease-spring),
+      height var(--dur-cursor) var(--ease-spring),
+      background-color var(--dur-cursor) var(--ease-spring),
+      opacity var(--dur-fade) var(--ease);
+  }
+
+  .cursor[data-kind='none'] {
+    display: none;
+  }
+
+  .cursor[data-kind='link'] {
+    width: var(--cursor-size);
+    height: var(--cursor-size);
+    background: color-mix(in srgb, var(--ink) 50%, transparent);
+  }
+
+  .cursor[data-kind='label'] {
+    height: var(--cursor-size);
+    padding-inline: var(--space-3);
+    overflow: visible;
+  }
+
+  .label {
+    display: none;
+    flex: none;
+    color: var(--bg);
+    white-space: pre;
+  }
+
+  .cursor[data-kind='label'] .label {
+    display: block;
+  }
+
+  :global(html.custom-cursor),
+  :global(html.custom-cursor *) {
+    cursor: none !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cursor {
+      transition: opacity var(--dur-fade) var(--ease);
+    }
+  }
+</style>

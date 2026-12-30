@@ -1,6 +1,7 @@
 ---
 import { site } from '../lib/site';
-import Bio from './Bio.astro';import ContactLinks from './ContactLinks.astro';
+import Bio from './Bio.astro';
+import Clock from './Clock.astro';
 import NavLinks from './NavLinks.astro';
 
 interface Props {
@@ -20,10 +21,7 @@ const { pathname, theme } = Astro.props;
   <div class="nav-wrap">
     <NavLinks pathname={pathname} variant="sidebar" />
   </div>
-  <div class="contact-wrap">
-    <ContactLinks variant="sidebar" />
-  </div>
-  <p class="footer t-mono muted">{site.footer}</p>
+  <Clock />
 </aside>
 
 <script>
@@ -31,7 +29,7 @@ const { pathname, theme } = Astro.props;
 
   /*
    * The sidebar is kept across navigations rather than re-rendered, so after
-   * each one its current-page link (dash and aria-current) and its theme are
+   * each one its current-page link (color and aria-current) and its theme are
    * updated here to match the new page, and the subpage links
    * (Thoughtscape's Design System) shown or hidden.
    *
@@ -111,8 +109,7 @@ const { pathname, theme } = Astro.props;
    * /thoughtscape) the script below switches it and its colors move from
    * white to dark, or back, over 0.45s. .theme-fading is only on for that
    * change, so hover and other transitions are untouched the rest of the
-   * time. The dash keeps its own transition, so it still slides to the new
-   * page's link.
+   * time.
    */
   @media (prefers-reduced-motion: no-preference) {
     /* Only the elements that set their own color. Everything else inherits
@@ -135,17 +132,6 @@ const { pathname, theme } = Astro.props;
   }
 
   .nav-wrap {
-    margin-top: var(--space-5);
-    /* Minimum space between the two link groups when the window is short */
-    margin-bottom: var(--space-5);
-  }
-
-  /* Pushes the contact links and copyright to the bottom */
-  .contact-wrap {
-    margin-top: auto;
-  }
-
-  .footer {
     margin-top: var(--space-5);
   }
 
