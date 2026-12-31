@@ -26,6 +26,7 @@ const work = defineCollection({
   schema: ({ image }) =>
     z.preprocess((data) => dropBlanks(data) ?? {}, z.object({
       title: z.string(),
+      /** The kind of work, e.g. "Product design". Not shown on the site at the moment. */
       tag: z.string(),
       /** Optional path to an image in src/assets, relative to the markdown file. */
       cover: image().optional(),
@@ -79,7 +80,7 @@ const work = defineCollection({
       paragraphGap: z.number().int().optional(),
       /** Space in px above and below a list that runs on from the text around it. */
       listGap: z.number().int().optional(),
-      /** The client, rolled in over the tag on the Home card, e.g. "Rocket Mortgage". */
+      /** The tag on the Home card: the company, or "Coursework". Left out, it says "Personal project". */
       client: z.string().optional(),
       /** Short name in the sidebar, under Work, where `title` would wrap. Defaults to `title`. */
       navTitle: z.string().optional(),
