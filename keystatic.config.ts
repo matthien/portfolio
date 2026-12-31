@@ -342,6 +342,8 @@ export default config({
         // Hero
         heroImage: optText('Hero image', 'Relative to this file, e.g. ../../assets/work/genius/01-hero.png'),
         heroAlt: optText('Hero alt text'),
+        heroFront: optText('Hero cut-out panel', 'Shown whole on the backdrop. The hero image is what opens on click.'),
+        heroBackdrop: optText('Hero backdrop', 'Gradient behind the cut-out panel.'),
         heroBand: optText('Hero panel color', 'Hex. Leave empty for a bare full-width image.'),
         heroBandHeight: optInt('Hero panel height from 1440px (px)'),
         heroBandFrom: fields.select({

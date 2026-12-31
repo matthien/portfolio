@@ -9,7 +9,7 @@
  */
 import type { GetStaticPaths } from 'astro';
 import { getCollection, render, type CollectionEntry } from 'astro:content';
-import { Image } from 'astro:assets';
+import { getImage, Image } from 'astro:assets';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import SectionRail from '../../components/case-study/SectionRail.astro';
 import Figure from '../../components/case-study/Figure.astro';
@@ -89,6 +89,8 @@ const meta = [
 const heroImage = data.heroImage ?? data.cover;
 const heroAlt = data.heroImage ? (data.heroAlt ?? '') : (data.coverAlt ?? '');
 const heroZoom = heroImage && (await zoomable(heroImage, heroAlt));
+const backdrop = data.heroBackdrop && (await getImage({ src: data.heroBackdrop, width: 2184, quality: 95 }));
+const backdropStyle = backdrop && `background-image: url(${backdrop.src})`;
 const sections = navSections(entry.body ?? '');
 ---
 
@@ -160,7 +162,22 @@ const sections = navSections(entry.body ?? '');
                 {...heroZoom}
               />
             </div>
+          ) : data.heroFront ? (
+            <div class="backdrop" style={backdropStyle}>
+              <Image
+                class="front"
+                src={data.heroFront}
+                alt={heroAlt}
+                quality={95}
+                widths={[800, 1200, 1600, 2000]}
+                sizes="(width >= 900px) calc(100vw - 348px), calc(100vw - 32px)"
+                loading="eager"
+                fetchpriority="high"
+                {...heroZoom}
+              />
+            </div>
           ) : (
+            /* Desktop asks for twice the shown width: small type goes soft in a file near its size */
             <Image
               class:list={['bare', { sized: data.heroHeights }]}
               style={data.heroHeights
@@ -168,8 +185,9 @@ const sections = navSections(entry.body ?? '');
                 : undefined}
               src={heroImage}
               alt={heroAlt}
-              widths={[800, 1200, 1600, 2000]}
-              sizes="(width >= 900px) calc(100vw - 348px), calc(100vw - 32px)"
+              quality={95}
+              widths={[...[1200, 2200, 3200].filter((w) => w < heroImage.width), heroImage.width]}
+              sizes="(width >= 900px) calc(200vw - 696px), calc(100vw - 32px)"
               loading="eager"
               fetchpriority="high"
               {...heroZoom}
@@ -383,6 +401,21 @@ const sections = navSections(entry.body ?? '');
     max-height: var(--cs-hero-max);
     border-radius: var(--radius-none);
     object-fit: cover;
+  }
+
+  /* The Home cover's gradient, behind a cut-out panel */
+  .backdrop {
+    background-size: 100% 100%;
+  }
+
+  /* Always shown whole, standing on the bottom edge: a short window makes it smaller */
+  .front {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: var(--cs-hero-max);
+    object-fit: contain;
+    object-position: bottom;
   }
 
   .bare {

@@ -67,6 +67,10 @@ const work = defineCollection({
       heroEmbedTitle: z.string().optional(),
       /** A muted looping video in place of the hero image, path relative to src/assets. */
       heroVideo: z.string().optional(),
+      /** Soft gradient behind heroFront, the same one as on the Home cover. */
+      heroBackdrop: image().optional(),
+      /** Cut-out panel shown whole on heroBackdrop. heroImage is what the lightbox opens. */
+      heroFront: image().optional(),
       /** The hero video's width / height, so its box is sized before it loads. */
       heroRatio: z.number().optional(),
       /** A full-width pill link under the meta row. */
