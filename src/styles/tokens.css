@@ -128,6 +128,12 @@
   --dur-cursor: 400ms;
   --hover-lift: -4px;
   --hover-dim: 0.8;
+  /* About photos: the jiggle on hover, and how long to press before one lifts */
+  --jiggle-angle: 0.5deg;
+  --dur-jiggle: 400ms;
+  --hold-mouse: 150ms;
+  --hold-touch: 350ms;
+  --held-scale: 1.04;
   /* Soft shadow under a lifted thumbnail */
   --hover-shadow: 0 12px 28px rgba(0, 0, 0, 0.2);
 

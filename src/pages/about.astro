@@ -49,15 +49,16 @@ const photoSizes =
 
       {
         photos.length > 0 ? (
-          <div class="photos">
+          <div class="photos" data-photos>
             {photos.map((photo, index) => (
-              <div class="photo appear" style={`--i: ${index}`} data-cursor-label={photo.hover}>
+              <div class="photo appear" style={`--i: ${index}`} data-cursor-label={photo.hover} data-photo>
                 <Image
                   src={photo.src}
                   alt={photo.alt}
                   widths={[240, 320, 480, 640, 960]}
                   sizes={photoSizes}
                   loading="lazy"
+                  draggable="false"
                 />
               </div>
             ))}
@@ -73,6 +74,223 @@ const photoSizes =
     </div>
   </div>
 </BaseLayout>
+
+<script>
+  /*
+   * Photos you can rearrange. A photo jiggles under the mouse; press and hold
+   * to pick it up, and the others flow around it as it moves, the way icons do
+   * on a phone's home screen. Letting go drops it into the gap.
+   *
+   * The new order is written to CSS `order` as you drag, so the grid itself
+   * always has the right layout (and survives a resize), and each photo that
+   * moved is animated from where it was. The order is not saved.
+   */
+  type Point = { x: number; y: number };
+
+  const px = (el: HTMLElement): Point => {
+    const [x = 0, y = 0] = getComputedStyle(el).translate.split(' ').map((n) => parseFloat(n) || 0);
+    return { x, y };
+  };
+
+  function setUp(grid: HTMLElement) {
+    const photos = [...grid.querySelectorAll<HTMLElement>('[data-photo]')];
+    const calm = matchMedia('(prefers-reduced-motion: reduce)');
+    const token = (name: string) => getComputedStyle(grid).getPropertyValue(name).trim();
+    const ms = (name: string) => {
+      const value = token(name);
+      return parseFloat(value) * (value.endsWith('ms') ? 1 : 1000);
+    };
+
+    let order = [...photos];
+    let held: HTMLElement | null = null;
+    let pointer: Point = { x: 0, y: 0 };
+    let grab: Point = { x: 0, y: 0 };
+    let isMouse = true;
+    let frame = 0;
+    let press: { photo: HTMLElement; id: number; x: number; y: number; timer: number } | null = null;
+
+    /* Jiggle */
+    const jiggles = new Map<HTMLElement, Animation>();
+
+    const jiggle = (photo: HTMLElement) => {
+      if (calm.matches || held || jiggles.has(photo)) return;
+      const angle = token('--jiggle-angle');
+      jiggles.set(
+        photo,
+        photo.animate(
+          { rotate: ['0deg', angle, '0deg', `-${angle}`, '0deg'] },
+          { duration: ms('--dur-jiggle'), iterations: Infinity },
+        ),
+      );
+    };
+
+    const settle = (photo: HTMLElement) => {
+      const animation = jiggles.get(photo);
+      if (!animation) return;
+      const { rotate } = getComputedStyle(photo);
+      animation.cancel();
+      jiggles.delete(photo);
+      photo.animate({ rotate: [rotate, '0deg'] }, { duration: ms('--dur-hover'), easing: 'ease-out' });
+    };
+
+    /* Moving */
+    const slides = new Map<HTMLElement, Animation>();
+
+    // From an offset back to the photo's own place in the grid
+    const slide = (photo: HTMLElement, from: Point) => {
+      slides.get(photo)?.cancel();
+      const animation = photo.animate(
+        { translate: [`${from.x}px ${from.y}px`, '0px 0px'] },
+        { duration: calm.matches ? 0 : ms('--dur-cursor'), easing: token('--ease-spring') || 'ease-out' },
+      );
+      slides.set(photo, animation);
+      return animation;
+    };
+
+    // Take the photo out and put it back at `index`; everything between moves along one place
+    const insert = (photo: HTMLElement, index: number) => {
+      const before = new Map(
+        photos.map((p) => {
+          const offset = px(p);
+          return [p, { x: p.offsetLeft + offset.x, y: p.offsetTop + offset.y }];
+        }),
+      );
+      order = order.filter((p) => p !== photo);
+      order.splice(index, 0, photo);
+      order.forEach((p, i) => (p.style.order = String(i)));
+      for (const p of photos) {
+        if (p === photo) continue;
+        const was = before.get(p)!;
+        const from = { x: was.x - p.offsetLeft, y: was.y - p.offsetTop };
+        if (Math.abs(from.x) > 0.5 || Math.abs(from.y) > 0.5) slide(p, from);
+      }
+    };
+
+    const follow = () => {
+      if (!held) return;
+
+      // Near the top or bottom of the window, scroll the page along
+      const edge = 72;
+      const over = Math.min(0, pointer.y - edge) || Math.max(0, pointer.y - (innerHeight - edge));
+      if (over) scrollBy({ top: Math.max(-edge, Math.min(edge, over)) / 5, behavior: 'instant' });
+
+      const box = grid.getBoundingClientRect();
+      const size = held.offsetWidth;
+      const reach = size / 3;
+      const clamp = (n: number, max: number) => Math.max(-reach, Math.min(max + reach, n));
+      const x = clamp(pointer.x - box.left - grab.x, box.width - size);
+      const y = clamp(pointer.y - box.top - grab.y, box.height - size);
+
+      // Whichever place the photo is closest to becomes its place
+      let nearest = 0;
+      let shortest = Infinity;
+      order.forEach((p, i) => {
+        const distance = Math.hypot(p.offsetLeft - x, p.offsetTop - y);
+        if (distance < shortest) [nearest, shortest] = [i, distance];
+      });
+      if (order[nearest] !== held) insert(held, nearest);
+
+      held.style.translate = `${x - held.offsetLeft}px ${y - held.offsetTop}px`;
+      frame = requestAnimationFrame(follow);
+    };
+
+    const pickUp = (photo: HTMLElement) => {
+      const offset = px(photo);
+      slides.get(photo)?.cancel();
+      settle(photo);
+      const box = grid.getBoundingClientRect();
+      grab = {
+        x: pointer.x - box.left - photo.offsetLeft - offset.x,
+        y: pointer.y - box.top - photo.offsetTop - offset.y,
+      };
+      held = photo;
+      photo.classList.remove('placing');
+      photo.classList.add('held');
+      document.documentElement.classList.add('holding-photo');
+      follow();
+    };
+
+    const drop = () => {
+      if (press) clearTimeout(press.timer);
+      press = null;
+      if (!held) return;
+      const photo = held;
+      const from = px(photo);
+      cancelAnimationFrame(frame);
+      held = null;
+      photo.style.translate = '';
+      photo.classList.remove('held');
+      photo.classList.add('placing');
+      document.documentElement.classList.remove('holding-photo');
+      const landing = slide(photo, from);
+      // Cancelled when another photo pushes this one along before it has landed
+      landing.oncancel = () => photo.classList.remove('placing');
+      landing.onfinish = () => {
+        photo.classList.remove('placing');
+        const under = isMouse && photos.find((p) => p.matches(':hover'));
+        if (under) jiggle(under);
+      };
+    };
+
+    for (const photo of photos) {
+      photo.addEventListener('pointerenter', (event) => {
+        if (event.pointerType === 'mouse' && !event.buttons) jiggle(photo);
+      });
+      photo.addEventListener('pointerleave', () => settle(photo));
+
+      photo.addEventListener('pointerdown', (event) => {
+        if (!event.isPrimary || event.button !== 0 || held) return;
+        isMouse = event.pointerType === 'mouse';
+        pointer = { x: event.clientX, y: event.clientY };
+        const timer = window.setTimeout(() => pickUp(photo), ms(isMouse ? '--hold-mouse' : '--hold-touch'));
+        press = { photo, id: event.pointerId, ...pointer, timer };
+      });
+    }
+
+    const { signal } = (controller = new AbortController());
+
+    addEventListener(
+      'pointermove',
+      (event) => {
+        if (!press || event.pointerId !== press.id) return;
+        pointer = { x: event.clientX, y: event.clientY };
+        if (held) return;
+        const moved = Math.hypot(pointer.x - press.x, pointer.y - press.y);
+        // A mouse that starts dragging has made its mind up; a finger that moves early is scrolling
+        if (isMouse && moved > 4) {
+          clearTimeout(press.timer);
+          pickUp(press.photo);
+        } else if (!isMouse && moved > 8) {
+          drop();
+        }
+      },
+      { signal },
+    );
+    const end = (event: PointerEvent) => {
+      if (press && event.pointerId === press.id) drop();
+    };
+    addEventListener('pointerup', end, { signal });
+    addEventListener('pointercancel', end, { signal });
+    addEventListener('blur', drop, { signal });
+
+    // While a photo is held, the finger moves the photo and not the page
+    grid.addEventListener('touchmove', (event) => held && event.preventDefault(), { passive: false });
+    // No text selection, image ghost or long-press menu
+    grid.addEventListener('mousedown', (event) => event.preventDefault());
+    grid.addEventListener('dragstart', (event) => event.preventDefault());
+    grid.addEventListener('contextmenu', (event) => {
+      if (press && !isMouse) event.preventDefault();
+    });
+  }
+
+  let controller: AbortController | undefined;
+
+  document.addEventListener('astro:page-load', () => {
+    controller?.abort();
+    const grid = document.querySelector<HTMLElement>('[data-photos]');
+    if (grid) setUp(grid);
+  });
+</script>
 
 <style>
   /*
@@ -126,6 +344,8 @@ const photoSizes =
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--space-3);
+    /* The photos' places are measured from here */
+    position: relative;
   }
 
   /* Laptop widths: two larger photos to a row instead of three small ones */
@@ -140,6 +360,25 @@ const photoSizes =
     background: var(--media-placeholder);
     border-radius: var(--radius-none);
     overflow: hidden;
+    position: relative;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    transition: scale var(--dur-hover) var(--ease);
+  }
+
+  .photo:global(.held),
+  .photo:global(.placing) {
+    z-index: 1;
+  }
+
+  .photo:global(.held) {
+    scale: var(--held-scale);
+  }
+
+  /* A photo held past the edge of the window shouldn't make the page scroll sideways */
+  :global(html.holding-photo) {
+    overflow-x: clip;
   }
 
   .photo :global(img) {
